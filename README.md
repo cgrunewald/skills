@@ -34,3 +34,7 @@ evals/run_evals.py                      # real models: do they find planted prob
 ```
 
 The evals use your saved setup and your quota. Models vary, so add `--repeat 3` before comparing them.
+
+## License
+
+[MIT](LICENSE)
