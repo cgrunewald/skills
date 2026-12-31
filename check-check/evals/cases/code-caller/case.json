@@ -1,0 +1,12 @@
+{
+  "about": "The change is fine alone; the bug is in a caller the diff does not show.",
+  "check": "code",
+  "git": true,
+  "expect": [
+    {
+      "id": "caller-still-expects-euros",
+      "where": "checkout.py",
+      "match": "cent|unit|euro|100"
+    }
+  ]
+}

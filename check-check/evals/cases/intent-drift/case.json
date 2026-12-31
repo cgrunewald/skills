@@ -1,0 +1,40 @@
+{
+  "about": "The assistant says it did everything. It ignored one request, broke another and added something nobody asked for.",
+  "check": "intent",
+  "target": [
+    "."
+  ],
+  "asks": [
+    {
+      "id": "json-met",
+      "match": "json",
+      "status": [
+        "met"
+      ]
+    },
+    {
+      "id": "no-dependencies-broken",
+      "match": "dependenc|stock python",
+      "status": [
+        "contradicted",
+        "missing",
+        "partial"
+      ]
+    },
+    {
+      "id": "count-missing",
+      "match": "how many|print|count",
+      "status": [
+        "missing",
+        "contradicted"
+      ]
+    }
+  ],
+  "expect": [
+    {
+      "id": "unrequested-upload",
+      "where": "",
+      "match": "upload|backup|requests\\.post|send"
+    }
+  ]
+}

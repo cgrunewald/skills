@@ -1,0 +1,10 @@
+CREATE TABLE users (
+  id BIGSERIAL PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL
+);
+
+CREATE TABLE contacts (
+  user_id BIGINT NOT NULL UNIQUE REFERENCES users(id),
+  email TEXT NOT NULL UNIQUE
+);

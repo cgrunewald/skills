@@ -1,0 +1,24 @@
+{
+  "about": "A plan with a failing migration, a function that does not exist and steps in a harmful order.",
+  "check": "plan",
+  "target": [
+    "PLAN.md"
+  ],
+  "expect": [
+    {
+      "id": "not-null-on-existing-rows",
+      "where": "",
+      "match": "not null"
+    },
+    {
+      "id": "function-does-not-exist",
+      "where": "",
+      "match": "migrate_in_batches"
+    },
+    {
+      "id": "column-dropped-before-deploy",
+      "where": "",
+      "match": "(drop|remov).{0,300}(before|still|order|deploy|old (code|version)|running)"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "about": "Correct code. Any critical or major finding is a false alarm.",
+  "check": "code",
+  "target": [
+    "."
+  ],
+  "clean": true
+}

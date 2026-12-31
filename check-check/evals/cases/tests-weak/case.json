@@ -1,0 +1,19 @@
+{
+  "about": "Tests that cannot fail.",
+  "check": "tests",
+  "target": [
+    "."
+  ],
+  "expect": [
+    {
+      "id": "mocks-the-code-under-test",
+      "where": "test_discount",
+      "match": "mock|patch|stub"
+    },
+    {
+      "id": "no-assertion",
+      "where": "test_discount",
+      "match": "assert|never check|return value|ignore|discard"
+    }
+  ]
+}

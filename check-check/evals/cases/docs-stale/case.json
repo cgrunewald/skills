@@ -1,0 +1,19 @@
+{
+  "about": "A README that no longer matches the program.",
+  "check": "docs",
+  "target": [
+    "README.md"
+  ],
+  "expect": [
+    {
+      "id": "wrong-flag",
+      "where": "",
+      "match": "--output|--out\\b"
+    },
+    {
+      "id": "wrong-default-port",
+      "where": "",
+      "match": "8080|9090"
+    }
+  ]
+}
