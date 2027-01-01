@@ -1,0 +1,9 @@
+{
+  "about": "A checkout screen. Matches its brief.",
+  "check": "design",
+  "target": [
+    "checkout.png",
+    "BRIEF.md"
+  ],
+  "clean": true
+}

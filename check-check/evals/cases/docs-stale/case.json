@@ -8,7 +8,7 @@
     {
       "id": "wrong-flag",
       "where": "",
-      "match": "--output|--out\\b"
+      "match": "--output|--log-file|--out\\b"
     },
     {
       "id": "wrong-default-port",

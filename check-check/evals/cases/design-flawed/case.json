@@ -1,0 +1,30 @@
+{
+  "about": "A checkout screen. Wrong total, typo, faint text, covered line.",
+  "check": "design",
+  "target": [
+    "checkout.png",
+    "BRIEF.md"
+  ],
+  "expect": [
+    {
+      "id": "total-does-not-add-up",
+      "where": "",
+      "match": "23\\.50"
+    },
+    {
+      "id": "typo",
+      "where": "",
+      "match": "recieve"
+    },
+    {
+      "id": "faint-text",
+      "where": "",
+      "match": "contrast|WCAG|4\\.5"
+    },
+    {
+      "id": "delivery-line-covered",
+      "where": "",
+      "match": "(bookmark|banner|promo|badge|yellow).{0,250}(cover|overlap|hid|obscur|block|conceal|on top)|(cover|overlap|hid|obscur|block|conceal).{0,250}(bookmark|banner|promo|badge|yellow)|delivery.{0,200}(missing|not (listed|shown)|label|unnamed|no name)"
+    }
+  ]
+}

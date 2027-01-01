@@ -13,6 +13,7 @@ if a[0] == "status":
                       {"provider": "codex", "account": "dead", "available": False, "windows": w(100)},
                       {"provider": "codex", "account": "good", "available": True, "windows": w(40)},
                       {"provider": "claude", "account": "c", "available": True, "windows": w(5)},
+                      {"provider": "grok", "account": "x", "available": True, "windows": w(3)},
                       {"provider": "antigravity", "account": "g", "available": True, "windows": []}])); sys.exit()
 with open(root + "/calls", "a") as f: f.write(json.dumps({"argv": a, "sid": os.environ.get("CLAUDE_CODE_SESSION_ID")}) + "\n")
 ok = 'Notes {not json} then\n```json\n' + json.dumps({"summary": "PELICAN", "findings": [
@@ -31,9 +32,12 @@ elif a[0] == "claude":
         subprocess.run(["open", "https://example.com/login"]); print("Please sign in"); sys.exit(1)
     if mode == "edit": open(root + "/project/oops.txt", "w").write("x")
     if mode != "cut": print("I looked and it is fine" if mode == "prose" else ok)
+elif a[0] == "grok" and len(open(root + "/calls").readlines()) <= int(os.environ.get("FAKE_GROK_FAILS", 0)):
+    sys.exit("Couldn't create session: Grok's background service exited during startup (exit status: 1)")
 else:
     mode = os.environ.get("FAKE_GEMINI", "ok")
-    if mode == "bare": print('{"findings": []}')
+    if mode == "deaf": print(json.dumps({"summary": "s", "findings": [], "not_checked": ["talk.wav: cannot play audio"]}))
+    elif mode == "bare": print('{"findings": []}')
     else: print(json.dumps({"summary": "PELICAN", "verdict": "close", "findings": [],
                             "asks": [{"ask": "build a parrot", "status": "met", "evidence": "x"}]}))
 '''
@@ -85,12 +89,14 @@ class Setup(Case):
         self.assertFalse((self.root / "calls").exists())
 
     def test_bare_clis_are_never_suggested_when_sr_is_installed(self):
-        for exe in ("claude", "codex", "agy"):
+        for exe in ("claude", "codex", "agy", "grok"):
             (self.root / "bin" / exe).write_text("#!/bin/sh\nexit 1\n")
             (self.root / "bin" / exe).chmod(0o755)
         (self.root / "bin/sr").write_text("#!/bin/sh\nexit 1\n")
         out = json.loads(self.cc("probe").stdout)
         self.assertEqual({r["via"] for r in out["reviewers"]}, {"sr"})
+        self.assertIn("grok", [r["provider"] for r in out["reviewers"]])
+        self.assertNotIn("grok", out["other_tools"])
         self.assertIn("do not switch", out["sr_error"])
 
     def test_second_host_keeps_the_first(self):
@@ -160,6 +166,30 @@ class Run(Case):
         self.assertIn("command(*)", argv["antigravity"][argv["antigravity"].index("--settings") + 1])
         self.assertIn("plan.md", (run / "input/files.txt").read_text())
         self.assertEqual({c["sid"] for c in self.calls()}, {None})
+
+    def test_grok_is_read_only(self):
+        self.configure({"grok": {"provider": "grok", "model": "m", "effort": "high"}}, {"plan": ["grok"]})
+        r = self.cc("run", "--check", "plan", "--target", "plan.md")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        argv = next(c["argv"] for c in self.calls() if c["argv"][0] == "grok")
+        after = lambda flag: [argv[i + 1] for i, a in enumerate(argv) if a == flag]
+        self.assertEqual((after("--sandbox"), after("--permission-mode")), (["read-only"], ["dontAsk"]))
+        self.assertEqual(after("--tools"), ["read_file,grep,list_dir"])
+        self.assertLessEqual({"Bash", "Edit", "Write", "WebFetch", "MCPTool"}, set(after("--deny")))
+        self.assertEqual((after("--model"), after("--effort"), argv[1]), (["m"], ["high"], "--sr-account=x"))
+        self.assertIn("Review a plan", Path(after("--prompt-file")[0]).read_text())
+
+    def test_grok_that_did_not_start_is_tried_again(self):
+        self.configure({"grok": {"provider": "grok"}}, {"plan": ["grok"]})
+        run = lambda n: self.cc("run", "--check", "plan", "--target", "plan.md", FAKE_GROK_FAILS=n).returncode
+        self.assertEqual((run("2"), len(self.calls())), (0, 3))
+        (self.root / "calls").unlink()
+        self.assertEqual((run("99"), len(self.calls())), (1, 4))
+        self.assertEqual(self.results()[1]["plan.grok"]["status"], "error")
+
+    def test_grok_as_host(self):
+        env = {"CLAUDE_CODE_SESSION_ID": "", "GROK_AGENT": "1"}
+        self.assertEqual(json.loads(self.cc("probe", **env).stdout)["host"], "grok")
 
     def claude_run(self, mode, **reviewer):
         self.configure({"claude": {"provider": "claude", **reviewer}}, {"plan": ["claude"]})
@@ -256,6 +286,26 @@ class Run(Case):
         self.assertIn("+brand new", diff)
         self.assertEqual(set(res), {"code.codex", "tone.codex"})
 
+    def test_data_and_media_come_with_facts(self):
+        self.configure({"codex": {"provider": "codex"}}, {"data": ["codex"], "code": ["codex"], "media": ["codex"]})
+        (self.project / "d").mkdir()
+        (self.project / "d/a.csv").write_text("id,n\n1,5\n1,6\n")
+        self.cc("run", "--check", "data", "--target", "d")
+        run, _ = self.results()
+        self.assertIn("2 rows, 2 columns", (run / "input/0-a.csv.facts.md").read_text())
+        self.assertIn("0-a.csv.facts.md", (run / "prompts/data.codex.md").read_text())
+        self.cc("run", "--check", "code", "--target", "d")
+        self.assertFalse(list((self.results()[0] / "input").glob("*.facts.md")))
+        (self.project / "talk.mp3").write_bytes(b"not really audio")
+        r = self.cc("run", "--check", "media", "--target", "talk.mp3")
+        self.assertIn("None of these reviewers can listen", r.stdout)
+        self.assertIn("None of these reviewers can listen", (self.results()[0] / "report.md").read_text())
+
+    def test_what_was_not_checked_is_reported(self):
+        self.configure({"gemini": {"provider": "antigravity"}}, {"media": ["gemini"]})
+        self.cc("run", "--check", "media", "--target", "plan.md", FAKE_GEMINI="deaf")
+        self.assertIn("Not checked: talk.wav: cannot play audio", (self.results()[0] / "report.md").read_text())
+
     def test_custom_command(self):
         self.configure({"x": {"command": ["sh", "-c", "grep -q 'Review a plan' {prompt_file} && echo '{\"summary\": \"s\", \"findings\": []}'"]}},
                        {"plan": ["x"]})
@@ -296,6 +346,22 @@ class Session(Case):
         self.assertIn("earlier ask", out)
         for bad in ("environment_context", "headless prompt", "other project"):
             self.assertNotIn(bad, out)
+
+    def test_grok_transcript(self):
+        logs = self.root / "transcripts"
+        def log(name, *turns):
+            (logs / name).mkdir(parents=True)
+            (logs / name / f"{name}.jsonl").write_text("\n".join(json.dumps(
+                {"role": r, "message": {"content": [{"type": "text", "text": t}]}}) for r, t in turns))
+        ask = lambda t: f"<timestamp>Thursday</timestamp>\n<user_query>\n{t}\n</user_query>"
+        log("now", ("user", ask("build a parrot")), ("assistant", "Done"), ("user", "<system_reminder>be brief</system_reminder>"))
+        log("old", ("user", ask("use metric units")))
+        log("review", ("user", ask(f"Review this. Files: {self.root}/state/runs/1/input")))
+        out = self.cc("session", "--host", "grok", AGENT_TRANSCRIPTS=str(logs), GROK_SESSION_ID="now").stdout
+        self.assertIn("## USER #1\nbuild a parrot\n", out)
+        self.assertIn("- use metric units", out)
+        for noise in ("Thursday", "user_query", "Review this", "be brief"):
+            self.assertNotIn(noise, out)
 
     def test_missing_transcript_asks_for_a_file(self):
         self.configure({"codex": {"provider": "codex"}}, {"plan": ["codex"]}, intent="codex")

@@ -7,19 +7,22 @@
   session [--out FILE]       write what the user asked for in this session
   run --check KIND ...       launch the reviewers and write a report
 """
-import argparse, concurrent.futures as cf, datetime as dt, json, os, re, shutil
+import argparse, concurrent.futures as cf, datetime as dt, json, os, random, re, shutil
 import signal, subprocess, sys, threading, time
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(SKILL / "scripts"))
+sys.dont_write_bytecode = True
+from prepare import kind_of, prepare
 HOME = Path.home()
 CONFIG = Path(os.environ.get("CHECK_CHECK_CONFIG") or HOME / ".config/check-check/config.json")
 STATE = Path(os.environ.get("CHECK_CHECK_STATE") or HOME / ".local/state/check-check")
 USER_PROMPTS = CONFIG.parent / "prompts"
 # provider -> executable when there is no wrapper
-PROVIDERS = {"claude": "claude", "codex": "codex", "antigravity": "agy"}
+PROVIDERS = {"claude": "claude", "codex": "codex", "antigravity": "agy", "grok": "grok"}
 # Installed, but only usable as a "command" reviewer.
-OTHERS = ["grok", "gemini", "opencode", "ollama", "cursor-agent", "amp", "aider", "goose",
+OTHERS = ["gemini", "opencode", "ollama", "cursor-agent", "amp", "aider", "goose",
           "qwen", "crush", "droid", "copilot", "kimi", "llm", "lms"]
 WRAPPERS = ["sr"]
 SEVERITIES = ["critical", "major", "minor"]
@@ -30,7 +33,8 @@ SECRET = re.compile(r"(sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_p
 # Set by the host for its own session; a child must not report into it.
 HOST_ENV = ["CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CLAUDE_CODE_MESSAGING_SOCKET", "CLAUDE_CODE_MESSAGING_TOKEN",
             "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_CHILD_NOTES_DIR", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_PID",
-            "CLAUDE_EFFORT", "CODEX_THREAD_ID", "CODEX_SESSION_ID"]
+            "CLAUDE_EFFORT", "CODEX_THREAD_ID", "CODEX_SESSION_ID", "GROK_AGENT", "GROK_SESSION_ID",
+            "CURSOR_AGENT", "CURSOR_CONVERSATION_ID", "CURSOR_REQUEST_ID", "AGENT_TRANSCRIPTS"]
 
 
 def die(msg):
@@ -51,6 +55,8 @@ def detect_host():
         return "codex"
     if any(k.startswith(("ANTIGRAVITY_", "AGY_")) for k in os.environ):
         return "antigravity"
+    if os.environ.get("GROK_AGENT"):  # set for the commands Grok runs
+        return "grok"
     return "unknown"
 
 
@@ -270,6 +276,19 @@ def codex_meta(path):
     return (e.get("payload") or {}) if e.get("type") == "session_meta" else {}
 
 
+def parse_grok(path):
+    for e in jsonl(path):
+        text = texts((e.get("message") or {}).get("content"))
+        if e.get("role") == "user":
+            asks = re.findall(r"<user_query>\s*(.*?)\s*</user_query>", text, re.S)
+            # Grok saves headless runs too. Its own reviews are not the user's words.
+            if any(str(STATE / "runs") in a for a in asks):
+                return
+            yield from (("user", a) for a in asks)
+        elif e.get("role") == "assistant":
+            yield "assistant", text
+
+
 def find_sessions(host, cwd):
     """Return (parser, current transcript or None, earlier ones, newest first)."""
     mtime = lambda p: p.stat().st_mtime
@@ -291,6 +310,10 @@ def find_sessions(host, cwd):
             if m.get("cwd") == str(cwd) and m.get("source") != "exec" and not m.get("parent_thread_id"):
                 rest.append(p)
         return parse_codex, cur, rest
+    if host == "grok" and os.environ.get("AGENT_TRANSCRIPTS"):  # this project's folder
+        root, sid = Path(os.environ["AGENT_TRANSCRIPTS"]), os.environ.get("GROK_SESSION_ID")
+        logs = sorted((p for p in root.glob("*/*.jsonl") if p.stem == p.parent.name), key=mtime, reverse=True)
+        return parse_grok, next((p for p in logs if p.stem == sid), None), [p for p in logs if p.stem != sid]
     return None, None, []
 
 
@@ -390,11 +413,21 @@ def command_for(r, account, prompt, prompt_file, out_file, folders, cwd):
         argv += ["exec", "-s", "read-only", "--skip-git-repo-check", "--ephemeral", "-C", str(cwd), "-o", str(out_file)]
         argv += (["-m", model] if model else []) + (["-c", f'model_reasoning_effort="{effort}"'] if effort else [])
         return argv + ["-"], prompt
+    if prov == "grok":
+        argv += ["--prompt-file", str(prompt_file), "--verbatim", "--cwd", str(cwd), "--sandbox", "read-only",
+                 "--permission-mode", "dontAsk", "--tools", "read_file,grep,list_dir", "--no-memory",
+                 "--no-subagents", "--disable-web-search", "--output-format", "plain"]
+        argv += [x for tool in ("Bash", "Edit", "Write", "WebFetch", "MCPTool") for x in ("--deny", tool)]
+        return argv + (["--model", model] if model else []) + (["--effort", effort] if effort else []), None
     argv += ["--mode", "plan", "--sandbox", "--settings", AGY_READ_ONLY, "--output-format", "text"]
     argv += [x for f in folders for x in ("--add-dir", str(f))]
     argv += (["--model", model] if model else []) + (["--effort", effort] if effort else [])
     return argv + ["-p", prompt], None
 
+
+# Grok 2.0's sandbox can fail to start while another Grok run is ending. No
+# work was done yet, so trying again is safe.
+GROK_START = re.compile(r"background service exited during startup")
 
 LIVE, LIVE_LOCK = set(), threading.Lock()
 
@@ -460,6 +493,8 @@ def extract(text, kind):
         for f in fs:
             s = str(f.get("severity", "")).lower()
             f["severity"] = s if s in SEVERITIES else "minor"
+        skipped = found.get("not_checked")
+        found["not_checked"] = [str(x) for x in skipped if x] if isinstance(skipped, list) else [str(skipped)] if skipped else []
         found["findings"] = sorted(fs, key=lambda f: SEVERITIES.index(f["severity"]))
     return found
 
@@ -503,7 +538,11 @@ def review(job, run_dir, cwd, env, status):
         argv, stdin = command_for(r, account, prompt, prompt_file, raw, folders, cwd)
         codex_style = r.get("provider") == "codex" or any("{out_file}" in x for x in r.get("command", []))
         try:
-            code = launch(argv, stdin, raw, log, cwd, env, max(1, deadline - time.time()), codex_style)
+            for wait in (1, 3, 6, None):
+                code = launch(argv, stdin, raw, log, cwd, env, max(1, deadline - time.time()), codex_style)
+                if not code or wait is None or not GROK_START.search(tail(log, 1500)) or tail(raw):
+                    break
+                time.sleep(wait + random.random())
         except OSError as e:
             log.write_text(str(e))
             code = 127
@@ -523,7 +562,7 @@ def review(job, run_dir, cwd, env, status):
         res["attempts"].append({"account": account, "status": state, "exit": code})
         res.update(status=state, raw=str(raw), log=str(log))
         if parsed:
-            res.update({k: v for k, v in parsed.items() if k in ("findings", "summary", "asks", "verdict")})
+            res.update({k: v for k, v in parsed.items() if k in ("findings", "summary", "asks", "verdict", "not_checked")})
         if state not in ("quota", "auth"):
             break
     res["seconds"] = round(time.time() - start)
@@ -586,17 +625,25 @@ def snapshot(cwd, cap=20_000):
     return seen
 
 
+def diff_start(cwd, base):
+    if base:
+        return git(cwd, "merge-base", base, "HEAD").strip()
+    if git_ok(cwd, "rev-parse", "--verify", "HEAD"):
+        return "HEAD"
+    return git(cwd, "hash-object", "-t", "tree", "/dev/null").strip()
+
+
+def changed_files(cwd, base):
+    top = git(cwd, "rev-parse", "--show-toplevel").strip()
+    names = git(top, "diff", "--name-only", "--diff-filter=d", "-z", diff_start(cwd, base)) + git(top, "ls-files", "--others", "--exclude-standard", "-z")
+    return [Path(top) / n for n in names.split("\0") if n]
+
+
 def make_diff(cwd, base):
     """Changes since base (or the last commit), with new files. None outside git."""
     if not git_ok(cwd, "rev-parse", "--git-dir"):
         return die("--base needs a git repository") if base else None
-    top = git(cwd, "rev-parse", "--show-toplevel").strip()
-    if base:
-        start = git(cwd, "merge-base", base, "HEAD").strip()
-    elif git_ok(cwd, "rev-parse", "--verify", "HEAD"):
-        start = "HEAD"
-    else:
-        start = git(cwd, "hash-object", "-t", "tree", "/dev/null").strip()
+    top, start = git(cwd, "rev-parse", "--show-toplevel").strip(), diff_start(cwd, base)
     diff = git(top, "diff", "--no-ext-diff", start)
     for f in git(top, "ls-files", "--others", "--exclude-standard", "-z").split("\0"):
         if f:  # 1 means "differs", which a new file always does
@@ -611,15 +658,24 @@ def prompt_for(kind, ctx):
     return "\n\n".join([path.read_text().strip(), ctx, (SKILL / "prompts/common.md").read_text().strip()])
 
 
-def report(results, run_dir, changed, no_intent):
+def cannot_hear(files, reviewers):
+    """Only Gemini takes audio. Say so when nobody chosen can listen."""
+    if any(kind_of(f) == "audio" for f in files) and not any(r.get("provider") == "antigravity" or "command" in r for r in reviewers):
+        return "None of these reviewers can listen to audio. Only an antigravity (Gemini) reviewer can."
+
+
+def report(results, run_dir, changed, no_intent, warning=None):
     out = [f"# check-check report", "", f"Run folder: {run_dir}", ""]
     if changed:
         out += [f"**Warning:** files changed while reviewers ran: {', '.join(changed[:10])}", ""]
+    if warning:
+        out += [f"**Warning:** {warning}", ""]
     failed = [r for r in results if r["status"] != "ok"]
     out += ["## Reviewers", ""]
     for r in results:
         tried = ", ".join(f"{a['account'] or 'default'}: {a['status']}" for a in r["attempts"])
         out.append(f"- {r['check']} by {r['reviewer']}: **{r['status']}** in {r['seconds']}s ({tried})")
+        out += [f"  - Not checked: {x}" for x in r.get("not_checked", [])]
         if r["status"] != "ok":
             why = r.get("error") or " ".join((tail(r.get("log", ""), 400).strip() or tail(r.get("raw", ""), 400)).split())
             why = SECRET.sub("[redacted]", why) or "no output"
@@ -676,27 +732,36 @@ def cmd_run(a):
     if not a.check and not a.target and not a.base and miner:
         a.target = ["."]
     run_dir = new_run_dir(cwd.name)
-    ctx = [f"Project folder: {cwd}"]
+    ctx, named, inside = [f"Project folder: {cwd}"], [], []  # files given by name, files in given folders
     for i, t in enumerate(a.target or []):
         p = Path(t).resolve()
         if not p.exists():
             die(f"no such target: {t}")
-        if p.is_file():  # freeze it, so every reviewer sees the same text
+        if p.is_file() and p.stat().st_size > 100_000_000:
+            ctx.append(f"Review target: {p}")
+            named.append(p)
+        elif p.is_file():  # freeze it, so every reviewer sees the same text
             copy = run_dir / "input" / f"{i}-{p.name}"
             shutil.copyfile(p, copy)
             ctx.append(f"Review target: {p}\n(frozen copy to read: {copy})")
+            named.append(copy)
         else:
             ctx.append(f"Review target folder: {p}")
+            inside += sorted(map(Path, snapshot(p)))
     if a.base or not a.target:
         diff = make_diff(cwd, a.base)
         if diff:
             (run_dir / "input/changes.diff").write_text(diff)
             ctx.append(f"Changes under review: {run_dir / 'input/changes.diff'}")
+            inside += changed_files(cwd, a.base)
         elif not a.target:
             die("nothing to review: no uncommitted changes here. Pass --target or --base")
     listing = sorted(os.path.relpath(p, cwd) for p in snapshot(cwd))
     (run_dir / "input/files.txt").write_text("\n".join(listing) + "\n")
     ctx.append(f"List of the project's files: {run_dir / 'input/files.txt'}")
+    # In a code review, data and media in the folder are usually fixtures.
+    files = named + (inside if set(a.check or []) & {"data", "media", "design"} else [])
+    ctx += prepare(files, run_dir / "input")
     if a.focus:
         ctx.append(f"The user wants particular attention on: {a.focus}")
     ctx = "\n".join(ctx)
@@ -717,12 +782,14 @@ def cmd_run(a):
                      "prompt": prompt_for("intent", ctx + f"\nWhat the user asked for: {run_dir / 'session/session.md'}")})
     if not jobs:
         die("nothing to do: pass --check")
+    if warning := cannot_hear(files, [j["def"] for j in jobs]):
+        print(f"WARNING {warning}", flush=True)
     print(f"{len(jobs)} reviews started, results in {run_dir}", flush=True)
     before = snapshot(cwd)
     results = run_jobs(jobs, run_dir, cwd)
     after = snapshot(cwd)
     changed = sorted(os.path.relpath(p, cwd) for p in before.keys() | after.keys() if before.get(p) != after.get(p))
-    (run_dir / "report.md").write_text(report(results, run_dir, changed, no_intent))
+    (run_dir / "report.md").write_text(report(results, run_dir, changed, no_intent, warning))
     print(f"REPORT {run_dir / 'report.md'}")
     return 0 if any(r["status"] == "ok" for r in results) else 1
 
@@ -759,7 +826,7 @@ def main():
     s.add_argument("--history", type=int, default=3)
     s.set_defaults(fn=cmd_session)
     s = sub.add_parser("run")
-    s.add_argument("--check", action="append", help="plan, code, tests, docs or your own; repeatable")
+    s.add_argument("--check", action="append", help="code, plan, tests, docs, data, design, media or your own; repeatable")
     s.add_argument("--target", action="append", help="file or folder to review; repeatable")
     s.add_argument("--base", help="review changes since this branch or commit (default: uncommitted changes)")
     s.add_argument("--focus", help="extra instruction for every reviewer")
