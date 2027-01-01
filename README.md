@@ -69,6 +69,9 @@ It works on its own, and with the gates of [beads-harness](https://github.com/cg
 One for each language: how to check that the fast set-up is in place, which command fits which moment, which faster engines exist and when not to use them, and how several agents share a machine.
 
 - **rust-toolchain:** the right cargo command for each moment, sccache that really hits, what Cranelift and faster linkers bring and what they do not, and the traps that rebuild everything or run another worktree's code. `scripts/check_setup.py` checks the set-up and changes nothing.
+- **go-toolchain:** one cache for all worktrees, what the test cache follows and misses, and linting beside other agents. `scripts/slow.py` lists the slowest compiles, links and tests.
+- **python-toolchain:** uv, pytest, ruff and the project's type checker in their fast mode, with one environment per worktree, and what testmon, xdist, dmypy, ty and pyrefly miss.
+- **elixir-toolchain:** keeps Mix from compiling everything again, also in a new worktree, and finds the file that causes it. Covers `mix test --stale` and its gaps, and a database per worktree.
 - **lean4-toolchain:** a warm server in place of a whole build for each attempt, the right proof engine for each kind of goal, and build caches that several worktrees share. `scripts/lean_doctor.py` checks the set-up and lists every declaration that rests on `sorry`, native code or an extra axiom.
 
 Install them like check-check.
