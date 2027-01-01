@@ -51,16 +51,26 @@ The evals use your saved setup and your quota. Models vary, so add `--repeat 3` 
 
 ## relevant-tests
 
-Run the tests a change can affect, not all of them, and still find out when something else broke. For projects where tests and gates take most of an agent's time.
+Write small tests, build and run only what a change can affect, and still find out when something else broke. For projects where tests and gates take most of an agent's time.
 
-- **Chooses** by the package graph and by the files that tests read, and runs everything when in doubt. `scripts/affected.py` does it for cargo, go, npm and pnpm workspaces, and for packages you declare.
+- **Better tests first:** small ones that fail for one reason and can run alone.
+- **The language's own tools next:** what builds, lints and tests only what changed in Rust, Go, TypeScript, Python, Swift, Java, Elixir and Lean.
+- **Fills the gap:** `scripts/affected.py` chooses by the package graph and by the files that tests read, and runs everything when in doubt. For cargo, go, npm and pnpm workspaces, and for packages you declare.
 - **Says what did not run.** Not run is never reported as passed.
 - **Keeps the net.** The whole suite still runs on the merged main branch, with an owner and a rule for when it is red.
-- **Helps you get there:** finding where the time goes, and writing tests that can be selected.
+- **Helps you find** where the time goes.
 
 You need Python 3.9 or later and git. Install it like check-check, with `relevant-tests` in place of `check-check`. Test it with `cd relevant-tests && python3 -m unittest discover -s tests`.
 
 It works on its own, and with the gates of [beads-harness](https://github.com/cgrunewald/beads-harness).
+
+## Toolchain skills
+
+One for each language: how to check that the fast set-up is in place, which command fits which moment, which faster engines exist and when not to use them, and how several agents share a machine.
+
+- **lean4-toolchain:** a warm server in place of a whole build for each attempt, the right proof engine for each kind of goal, and build caches that several worktrees share. `scripts/lean_doctor.py` checks the set-up and lists every declaration that rests on `sorry`, native code or an extra axiom.
+
+Install them like check-check.
 
 ## License
 
