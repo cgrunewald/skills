@@ -64,6 +64,14 @@ You need Python 3.9 or later and git. Install it like check-check, with `relevan
 
 It works on its own, and with the gates of [beads-harness](https://github.com/cgrunewald/beads-harness).
 
+## Toolchain skills
+
+One for each language: how to check that the fast set-up is in place, which command fits which moment, which faster engines exist and when not to use them, and how several agents share a machine.
+
+- **lean4-toolchain:** a warm server in place of a whole build for each attempt, the right proof engine for each kind of goal, and build caches that several worktrees share. `scripts/lean_doctor.py` checks the set-up and lists every declaration that rests on `sorry`, native code or an extra axiom.
+
+Install them like check-check.
+
 ## License
 
 [MIT](LICENSE)

@@ -43,7 +43,7 @@ Lint and build count too: they are often slower than the tests. Use what the lan
 | Swift | SwiftPM and Xcode rebuild what changed | `swift test --filter`, `xcodebuild -only-testing:` |
 | Java, Kotlin | `gradle build --build-cache` | `gradle test`: skips modules whose inputs did not change |
 | Elixir | `mix compile` | `mix test --stale` |
-| Lean | `lake build Module` | the same: building is the test |
+| Lean | `lake build --wfail Module`: without the flag, `sorry` passes | the same: building is the test |
 | Several languages | `bazel build` or the tool above for each | `bazel test`: cached by declared inputs |
 
 All of them share one gap: a file that a test opens when it runs (a sample, a snapshot, a schema) is often invisible to them. Move it into the test's own package, or declare it.

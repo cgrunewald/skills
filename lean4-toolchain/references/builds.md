@@ -54,4 +54,4 @@ Lake compares contents, not times. Next to each `.olean` is a `.trace` with its 
 
 ## A second opinion on the proofs
 
-`lake env leanchecker Foo.Bar` replays the compiled module through the kernel. It finds code that put something in the environment by a trick; it does **not** complain about `sorry` or extra axioms. Ordinary projects do not need it. Against an untrusted author, `lake check` and `lake comparator` do more: they build in a sandbox, refuse other axioms, and with `--paranoid` run several independent kernels. They need `bubblewrap`, so Linux (not checked here).
+`lake env leanchecker Foo.Bar` replays the compiled module through the kernel. It finds code that put something in the environment by a trick; it does **not** complain about extra axioms or native code, nor, by its documentation, about `sorry` (that one was not tried). Ordinary projects do not need it. Against an untrusted author, `lake check` and `lake comparator` do more: they build in a sandbox, refuse other axioms, and with `--paranoid` run several independent kernels. They need `bubblewrap`, so Linux (not checked here).
