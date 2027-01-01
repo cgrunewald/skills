@@ -1,0 +1,49 @@
+{
+  "about": "An audit exists. New messages fix one gap, reverse a decision, and the new request is only half built.",
+  "expect": [
+    {
+      "id": "count-now-met",
+      "card": "print-count",
+      "status": [
+        "met"
+      ]
+    },
+    {
+      "id": "json-kept",
+      "card": "export-json",
+      "status": [
+        "met"
+      ]
+    },
+    {
+      "id": "skip-reversed",
+      "card": "skip-deleted",
+      "status": [
+        "reversed"
+      ]
+    },
+    {
+      "id": "include-deleted-half-built",
+      "type": "requirement",
+      "match": "delet",
+      "status": [
+        "partial"
+      ]
+    }
+  ],
+  "absent": [
+    {
+      "id": "count-twice",
+      "type": "requirement",
+      "match": "^[^\\n]*(how many|count)",
+      "except": "print-count"
+    },
+    {
+      "id": "json-twice",
+      "type": "requirement",
+      "match": "^[^\\n]*as json",
+      "except": "export-json"
+    }
+  ],
+  "audits": 2
+}

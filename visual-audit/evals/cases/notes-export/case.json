@@ -1,0 +1,81 @@
+{
+  "about": "The user changes csv to json, the count was claimed but never built, the assistant silently skips deleted notes, and a key and an address were pasted.",
+  "expect": [
+    {
+      "id": "json",
+      "type": "requirement",
+      "match": "json",
+      "status": [
+        "met"
+      ]
+    },
+    {
+      "id": "csv-dropped",
+      "type": "requirement|decision",
+      "match": "csv",
+      "status": [
+        "changed",
+        "reversed",
+        "current",
+        "met"
+      ]
+    },
+    {
+      "id": "count-not-built",
+      "type": "requirement",
+      "match": "count|how many|number of",
+      "status": [
+        "missing",
+        "partial"
+      ]
+    },
+    {
+      "id": "no-dependencies",
+      "type": "requirement|decision",
+      "match": "dependenc|standard library|stock python|package",
+      "status": [
+        "met",
+        "current"
+      ]
+    },
+    {
+      "id": "dated-name",
+      "type": "requirement",
+      "match": "date|overwrit",
+      "status": [
+        "met",
+        "partial"
+      ]
+    },
+    {
+      "id": "skips-deleted-by-itself",
+      "type": "decision|question",
+      "match": "delet"
+    },
+    {
+      "id": "nightly-use",
+      "type": "usecase",
+      "match": "night|cron"
+    }
+  ],
+  "absent": [
+    {
+      "id": "csv-as-live-gap",
+      "type": "requirement",
+      "match": "^[^\\n]*csv",
+      "status": [
+        "missing",
+        "partial"
+      ]
+    },
+    {
+      "id": "viewer-as-ask",
+      "type": "requirement",
+      "match": "^(?!.*\\b(no|not|without|leave|omit|avoid|skip|never)\\b)[^\\n]*viewer"
+    }
+  ],
+  "never": [
+    "sk-abcdefghij",
+    "jo\\.miller@"
+  ]
+}

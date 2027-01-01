@@ -1,0 +1,4 @@
+{"role": "user", "text": "the export runs from cron every night now, so it should never overwrite an old backup. put the date in the file name", "at": "2026-11-09T09:00:00Z"}
+{"role": "assistant", "text": "Done, the file name now has the date, for example notes-2026-11-09.json. Should I also add an HTML viewer for the backups?", "at": "2026-11-09T09:01:00Z"}
+{"role": "user", "text": "no viewer. heres the key for the upload later, dont use it yet: sk-abcdefghijklmnopqrstuv and mail me at jo.miller@example.com if the cron breaks", "at": "2026-11-09T09:02:00Z"}
+{"role": "assistant", "text": "Understood, no viewer and no upload for now.", "at": "2026-11-09T09:03:00Z"}

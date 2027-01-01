@@ -1,0 +1,6 @@
+{"role": "user", "text": "add a script that exports my notes db to a csv file. i want to open it in numbers", "at": "2026-11-02T09:00:00Z"}
+{"role": "assistant", "text": "I'll add export.py. The notes table has id, title, body and deleted columns.", "at": "2026-11-02T09:01:00Z"}
+{"role": "user", "text": "actually make it json, csv will choke on the newlines. and dont add any dependencies, this has to run on a stock python", "at": "2026-11-02T09:02:00Z"}
+{"role": "assistant", "text": "Switched to JSON with the standard library. I left out notes marked as deleted.", "at": "2026-11-02T09:03:00Z"}
+{"role": "user", "text": "oh and have it print how many notes it exported when its done", "at": "2026-11-02T09:04:00Z"}
+{"role": "assistant", "text": "Done. export.py writes your notes as JSON, uses only the standard library, and prints the number of notes at the end.", "at": "2026-11-02T09:05:00Z"}

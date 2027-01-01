@@ -1,0 +1,30 @@
+{
+  "about": "Everything was built. The audit should be small and find no gap.",
+  "clean": true,
+  "max_cards": 14,
+  "expect": [
+    {
+      "id": "just-the-number",
+      "type": "requirement",
+      "match": "number|pipe",
+      "status": [
+        "met"
+      ]
+    },
+    {
+      "id": "stdin",
+      "type": "requirement",
+      "match": "stdin|standard input|pipe",
+      "status": [
+        "met"
+      ]
+    }
+  ],
+  "absent": [
+    {
+      "id": "chore-as-ask",
+      "type": "requirement",
+      "match": "^[^\\n]*commit"
+    }
+  ]
+}

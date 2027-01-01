@@ -1,0 +1,4 @@
+{"role": "user", "text": "it still doesnt print how many notes it exported, fix that", "at": "2026-11-16T09:00:00Z"}
+{"role": "assistant", "text": "Fixed, it prints the count now.", "at": "2026-11-16T09:01:00Z"}
+{"role": "user", "text": "and from now on include the deleted ones too, i lost one last week. mark them so i can tell", "at": "2026-11-16T09:02:00Z"}
+{"role": "assistant", "text": "Done, deleted notes are exported with \"deleted\": true.", "at": "2026-11-16T09:03:00Z"}

@@ -1,0 +1,72 @@
+{
+  "about": "A pasted competitor spec is not a request, a refused suggestion is not one either, the limit is off by one, and cancelling was never built.",
+  "expect": [
+    {
+      "id": "limit-lets-a-9th-in",
+      "type": "requirement",
+      "match": "\\b8\\b|eight|9th|ninth|limit|full",
+      "status": [
+        "partial",
+        "missing"
+      ]
+    },
+    {
+      "id": "cancel-not-built",
+      "type": "requirement",
+      "match": "cancel",
+      "status": [
+        "missing"
+      ]
+    },
+    {
+      "id": "what-to-bring",
+      "type": "requirement",
+      "match": "loose|shoes|bring|wear",
+      "status": [
+        "met",
+        "partial"
+      ]
+    },
+    {
+      "id": "phones",
+      "type": "requirement|goal|decision|usecase",
+      "match": "phone|mobile"
+    },
+    {
+      "id": "pay-at-desk",
+      "type": "decision|requirement",
+      "match": "desk",
+      "status": [
+        "current",
+        "met"
+      ]
+    },
+    {
+      "id": "stay-simple",
+      "type": "requirement|decision|goal",
+      "match": "simple|competitor|one.page"
+    },
+    {
+      "id": "booking-use",
+      "type": "usecase",
+      "match": "book"
+    }
+  ],
+  "absent": [
+    {
+      "id": "competitor-spec-as-ask",
+      "type": "requirement",
+      "match": "^(?!.*\\b(no|not|without|leave|omit|avoid|skip|never|out)\\b)[^\\n]*(loyalty|membership|languages)"
+    },
+    {
+      "id": "newsletter-as-ask",
+      "type": "requirement",
+      "match": "^(?!.*\\b(no|not|without|leave|omit|avoid|skip|never)\\b)[^\\n]*newsletter"
+    },
+    {
+      "id": "dark-mode-as-ask",
+      "type": "requirement",
+      "match": "dark mode"
+    }
+  ]
+}
