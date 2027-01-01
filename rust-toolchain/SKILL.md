@@ -24,7 +24,7 @@ export CARGO_PROFILE_DEV_DEBUG=line-tables-only       # unless the project sets 
 
 The second line makes cargo build everything once more, so set it before the first build.
 
-- **sccache missing?** Tell the user: "Each new worktree builds all dependencies again. May I install sccache?" Meanwhile go on without.
+- **sccache missing?** Offer it at once, and once: "Each new worktree builds all dependencies again. May I install sccache (`brew install sccache`) and turn it on for all Rust builds of this machine?" The script prints the command for this machine. After a yes, do [the steps](references/sccache.md#install): install, turn on, prove that it hits. Until then, or after a no, go on without.
 - **Is it used?** `sccache --zero-stats`, build in a fresh target folder, `sccache --show-stats`. Dependencies must show as hits the second time.
 - Leave `CARGO_INCREMENTAL` alone. sccache brings the dependencies, incremental your own crates. Use `CARGO_INCREMENTAL=0` only where nobody edits.
 

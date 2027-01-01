@@ -2,6 +2,28 @@
 
 Checked with sccache 0.23 and cargo 1.101 on macOS. Older versions lack some of the settings below: look with `sccache --version` and [its Rust notes](https://github.com/mozilla/sccache/blob/main/docs/Rust.md).
 
+## Install
+
+Ask first: it is a program on the user's machine, and the second step changes every Rust build there. One question covers both.
+
+1. **Install.** `brew install sccache` (macOS, Linux), `cargo binstall sccache`, or the system's packages (`pacman`, `dnf`, `apt-get`, `winget install Mozilla.sccache`). `cargo install sccache --locked` always works and compiles for minutes. Old system packages lack settings named on this page: look at `sccache --version`.
+2. **Turn it on** for the whole machine in `~/.cargo/config.toml` (`$CARGO_HOME/config.toml` if that is set). Read the file first and add to it: a second `[build]` or `[env]` table is an error.
+
+   ```toml
+   [build]
+   rustc-wrapper = "/opt/homebrew/bin/sccache"   # the output of `command -v sccache`: editors often have another PATH
+
+   [env]
+   SCCACHE_IGNORE_SERVER_IO_ERROR = "1"   # a sandbox that cannot reach the server compiles without it, and does not fail
+   SCCACHE_ALLOW_INCREMENTAL = "1"        # a shell with CARGO_INCREMENTAL=1 builds, and does not fail
+   ```
+
+   Only for this project: `.cargo/config.toml` there, without the full path. Others get it too, and then need sccache. Only for you: `export RUSTC_WRAPPER=sccache`.
+3. **Start the server** outside any sandbox: `sccache --start-server`.
+4. **Prove it:** build the same project in two fresh folders with `sccache --zero-stats` between them. The second must show hits for the dependencies. Tried this way on macOS, also in a sandbox without network and with `CARGO_INCREMENTAL=1`.
+
+Tell the user what you changed, and how to undo it: remove those lines. Nothing has to be built again for that.
+
 ## What it caches
 
 | Crate | sccache | cargo's incremental |
