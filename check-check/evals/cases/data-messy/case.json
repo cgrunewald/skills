@@ -1,0 +1,29 @@
+{
+  "about": "1,500 orders. Four kinds of planted errors.",
+  "check": "data",
+  "target": [
+    "."
+  ],
+  "expect": [
+    {
+      "id": "repeated-order-id",
+      "where": "",
+      "match": "10213"
+    },
+    {
+      "id": "cents-as-euros",
+      "where": "",
+      "match": "cent|100 ?(x|\u00d7|times)|factor|hundred|line (390|1142)|out(lier| of line)|decimal"
+    },
+    {
+      "id": "mixed-dates",
+      "where": "",
+      "match": "\\d\\d/\\d\\d/2025|DD/MM|date format"
+    },
+    {
+      "id": "unknown-customer",
+      "where": "",
+      "match": "C999"
+    }
+  ]
+}

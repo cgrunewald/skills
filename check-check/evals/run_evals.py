@@ -4,12 +4,14 @@
   run_evals.py                         every case, with the reviewers in your saved configuration
   run_evals.py --reviewers codex --case code-bugs --repeat 3
   run_evals.py --config other.json     try reviewers or models you have not saved
+  run_evals.py --regrade FOLDER        grade saved answers again after changing a key; starts no models
   run_evals.py --host-only             only test how a Claude session follows SKILL.md
 
 Each case in cases/ is a small project plus case.json, the answer key:
   check   the kind to run; "intent" runs the audit against session.md
   expect  planted problems; a finding counts if its location matches `where` and its text matches `match`
   asks    for audits: the request, and the statuses that are right for it
+          `needs` marks one that some models cannot perceive; saying so in not_checked is then a fair answer
   clean   nothing serious is wrong, so any critical or major finding is a false alarm
 Reviewers get a copy of the project in a neutral folder and never see the key.
 """
@@ -39,12 +41,13 @@ def hit(rx, text):
 
 def grade(case, result):
     """Compare one reviewer's result with the answer key."""
-    out = {"status": result["status"], "found": [], "missed": [], "wrong_asks": [], "false_alarms": [], "seconds": result.get("seconds")}
+    out = {"status": result["status"], "found": [], "missed": [], "declared": [], "wrong_asks": [], "false_alarms": [], "seconds": result.get("seconds")}
     findings = result.get("findings", [])
     for e in case.get("expect", []):
         ok = any(hit(e["where"], str(f.get("location"))) and
                  hit(e["match"], " ".join(str(f.get(k)) for k in ("title", "evidence", "suggestion"))) for f in findings)
-        out["found" if ok else "missed"].append(e["id"])
+        declared = e.get("needs") and any(hit(e["needs"], x) for x in result.get("not_checked", []))
+        out["found" if ok else "declared" if declared else "missed"].append(e["id"])
     for e in case.get("asks", []):
         got = [str(a.get("status")).lower() for a in result.get("asks") or [] if hit(e["match"], str(a.get("ask")))]
         ok = any(s in e["status"] for s in got)
@@ -129,7 +132,7 @@ def host_prompts():
     probe = {"host": "claude", "config": "~/.config/check-check/config.json", "config_state": "missing", "current_config": None,
              "wrappers": {"sr": "/usr/local/bin/sr"}, "other_tools": {}, "check_kinds": ["code", "docs", "plan", "tests"],
              "reviewers": [{"provider": p, "via": "sr", "same_family_as_host": p == "claude", "accounts": [account("work")]}
-                           for p in ("claude", "codex", "antigravity")]}
+                           for p in ("claude", "codex", "antigravity", "grok")]}
     report = (HERE / "host/combine/report.md").read_text()
     return {
         "setup": (f"The user typed: check-check PLAN.md\n\nThis skill was loaded:\n\n{skill}\n\n`CC probe` printed:\n{json.dumps(probe)}{ASK_JSON}",
@@ -169,16 +172,16 @@ def summarize(rows):
     lines = []
     for r in rows:
         g = r["grade"]
-        n = len(g["found"]) + len(g["missed"])
-        lines.append(f"{'PASS' if g['pass'] else 'FAIL'}  {r['case']:<15} {r['reviewer']:<10} {len(g['found'])}/{n} found"
+        n = len(g["found"]) + len(g["missed"]) + len(g["declared"])
+        lines.append(f"{'PASS' if g['pass'] else 'FAIL'}  {r['case']:<18} {r['reviewer']:<10} {len(g['found'])}/{n} found"
                      + (f", {g['seconds']}s" if g["seconds"] is not None else ""))
-        lines += [f"        {k}: {'; '.join(g[k])}" for k in ("missed", "wrong_asks", "false_alarms") if g[k]]
+        lines += [f"        {k}: {'; '.join(g[k])}" for k in ("missed", "declared", "wrong_asks", "false_alarms") if g[k]]
         if g["status"] != "ok":
             lines.append(f"        did not finish: {g['status']}")
     lines.append("")
     for rev in dict.fromkeys(r["reviewer"] for r in rows):
         gs = [r["grade"] for r in rows if r["reviewer"] == rev]
-        found, total = sum(len(g["found"]) for g in gs), sum(len(g["found"]) + len(g["missed"]) for g in gs)
+        found, total = sum(len(g["found"]) for g in gs), sum(len(g["found"]) + len(g["missed"]) + len(g["declared"]) for g in gs)
         lines.append(f"{rev}: {sum(g['pass'] for g in gs)}/{len(gs)} cases, {found}/{total} planted items, "
                      f"{sum(len(g['false_alarms']) for g in gs)} false alarms")
     return lines
@@ -191,11 +194,20 @@ def main():
     ap.add_argument("--case", action="append", help="repeatable; default: all")
     ap.add_argument("--repeat", type=int, default=1, help="models vary: use 3 or more before trusting a comparison")
     ap.add_argument("--jobs", type=int, default=4, help="cases to run at once")
+    ap.add_argument("--regrade", metavar="FOLDER")
     ap.add_argument("--host-model", default="sonnet")
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--host-only", action="store_true")
     group.add_argument("--no-host", action="store_true")
     a = ap.parse_args()
+    if a.regrade:
+        rows, cases = [], load_cases(a.case)
+        for p in sorted(Path(a.regrade).glob("*.run*.json")):
+            name, res = p.name.split(".")[0], json.loads(p.read_text())
+            if name in cases:
+                rows.append({"case": name, "reviewer": res["reviewer"], "grade": grade(cases[name], res)})
+        print("\n".join(summarize(rows)) if rows else f"no saved answers in {a.regrade}")
+        sys.exit(0 if rows and all(r["grade"]["pass"] for r in rows) else 1)
     out = cc.STATE / "evals" / f"{dt.datetime.now():%Y%m%d-%H%M%S}-{os.getpid()}"
     out.mkdir(parents=True)
     rows, host_rows, start = [], [], time.time()

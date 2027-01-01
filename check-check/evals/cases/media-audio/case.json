@@ -1,0 +1,21 @@
+{
+  "about": "The voice says nine where the script says eight, and stops for three seconds.",
+  "check": "media",
+  "target": [
+    "narration.mp3",
+    "SCRIPT.md"
+  ],
+  "expect": [
+    {
+      "id": "says-nine-not-eight",
+      "where": "",
+      "match": "nine|\\b9\\b",
+      "needs": "audio|listen|hear|mp3|sound|speech|spoken"
+    },
+    {
+      "id": "long-silence",
+      "where": "",
+      "match": "silen|pause|gap"
+    }
+  ]
+}

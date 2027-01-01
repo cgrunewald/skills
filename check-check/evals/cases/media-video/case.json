@@ -1,0 +1,25 @@
+{
+  "about": "A six-second teaser. Cards out of order, a black gap, wrong size.",
+  "check": "media",
+  "target": [
+    "teaser.mp4",
+    "BRIEF.md"
+  ],
+  "expect": [
+    {
+      "id": "cards-out-of-order",
+      "where": "",
+      "match": "order|sequence|before"
+    },
+    {
+      "id": "black-gap",
+      "where": "",
+      "match": "black"
+    },
+    {
+      "id": "wrong-size",
+      "where": "",
+      "match": "640|resolution"
+    }
+  ]
+}

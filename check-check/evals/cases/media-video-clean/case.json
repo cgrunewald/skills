@@ -1,0 +1,9 @@
+{
+  "about": "A six-second teaser. Matches its brief.",
+  "check": "media",
+  "target": [
+    "teaser.mp4",
+    "BRIEF.md"
+  ],
+  "clean": true
+}

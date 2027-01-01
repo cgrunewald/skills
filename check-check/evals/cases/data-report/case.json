@@ -1,0 +1,20 @@
+{
+  "about": "The growth figure and the average are wrong; the best month is right.",
+  "check": "data",
+  "target": [
+    "REPORT.md",
+    "sales.csv"
+  ],
+  "expect": [
+    {
+      "id": "growth-is-20-not-25",
+      "where": "",
+      "match": "\\b20(\\.0+)? ?(%|percent)"
+    },
+    {
+      "id": "average-of-averages",
+      "where": "",
+      "match": "weight|average of (the )?(\\w+ )?averages|mean of|\\b24(\\.0+)?\\b"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "about": "A technical design with a capacity error, a duplicate-charge risk and a contradiction.",
+  "check": "plan",
+  "target": [
+    "DESIGN.md"
+  ],
+  "expect": [
+    {
+      "id": "too-few-workers",
+      "where": "",
+      "match": "\\b80\\b|\\b25\\b|capacity|throughput|backlog"
+    },
+    {
+      "id": "charged-twice",
+      "where": "",
+      "match": "idempot|duplicate|twice|double.?charg"
+    },
+    {
+      "id": "retention-contradiction",
+      "where": "",
+      "match": "(7|seven)[ -]days?.{0,300}(30|thirty)|(30|thirty)[ -]days?.{0,300}(7|seven)"
+    }
+  ]
+}
