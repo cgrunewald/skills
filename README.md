@@ -72,6 +72,8 @@ One for each language: how to check that the fast set-up is in place, which comm
 - **go-toolchain:** one cache for all worktrees, what the test cache follows and misses, and linting beside other agents. `scripts/slow.py` lists the slowest compiles, links and tests.
 - **python-toolchain:** uv, pytest, ruff and the project's type checker in their fast mode, with one environment per worktree, and what testmon, xdist, dmypy, ty and pyrefly miss.
 - **elixir-toolchain:** keeps Mix from compiling everything again, also in a new worktree, and finds the file that causes it. Covers `mix test --stale` and its gaps, and a database per worktree.
+- **swift-toolchain:** the command for each moment in packages and Xcode projects, a compilation cache shared between checkouts, and the traps that make a run pass without testing anything. `scripts/swift_check.py` shows settings that slow down a debug build.
+- **typescript-toolchain:** type check, lint, test and install fast, and what each faster tool (TypeScript 7, tsrs, oxlint, Biome, pnpm's global store) cannot do. `scripts/ts_check.py` shows the package manager, compiler and slow settings of a project.
 - **lean4-toolchain:** a warm server in place of a whole build for each attempt, the right proof engine for each kind of goal, and build caches that several worktrees share. `scripts/lean_doctor.py` checks the set-up and lists every declaration that rests on `sorry`, native code or an extra axiom.
 
 Install them like check-check.
