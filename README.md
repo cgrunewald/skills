@@ -49,6 +49,26 @@ evals/run_evals.py                      # real models: do they find planted prob
 
 The evals use your saved setup and your quota. Models vary, so add `--repeat 3` before comparing them.
 
+## visual-audit
+
+See what you asked for, what was decided and what was built, on one page that answers back. Say "visual-audit".
+
+- **Starts clean.** A subagent that knows nothing about the work reads this and past sessions, then checks your requests against the files, not against what the agent claimed.
+- **Shows** your words beside what was built, product and technical decisions with the options not taken, use cases with examples, and what is still to settle.
+- **Cannot make up a quote.** Quotes are compared with the transcript, and evidence has to be a file and line that exist.
+- **Answers.** Ask on the page, and the session you are in answers there with diagrams, tables and code. Corrections change the page.
+- **Picks up where it stopped.** Every card, question and audit is a line in `docs/visual-audit/journal.jsonl`. The next audit reads only what is new, and the page can show earlier ones.
+
+It reads the sessions of Claude Code and Codex for the project, including its worktrees, and Grok's when you run it in Grok. It names other folders you worked on the project from, and adds them when you say so. The page runs on your computer only. The journal quotes your messages, so look at it before you commit it to a public repo. Keys, email addresses and your home folder's name are taken out.
+
+You need Python 3.9 or later on macOS or Linux. Install it like check-check, with `visual-audit` in place of `check-check`.
+
+```sh
+cd visual-audit
+python3 -m unittest discover -s tests   # offline, starts no models
+evals/run_evals.py                      # real models: do they find what the user wanted, and answer on the page?
+```
+
 ## relevant-tests
 
 Write small tests, build and run only what a change can affect, and still find out when something else broke. For projects where tests and gates take most of an agent's time.

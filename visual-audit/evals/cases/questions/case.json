@@ -1,0 +1,25 @@
+{
+  "about": "A session follows SKILL.md and answers what is typed on the page: an explanation, a fact it has to look up, and a correction that changes a card.",
+  "ask": [
+    {
+      "text": "what happens step by step when cron runs this at night?",
+      "match": "cron.*(json|notes-)",
+      "visual": true
+    },
+    {
+      "text": "what happens if it runs twice on the same day?",
+      "about": "dated-file",
+      "match": "overwrit|replace|lost|same (file|name)",
+      "evidence": "export\\.py"
+    },
+    {
+      "text": "no thats wrong, i do want the deleted ones in there",
+      "about": "skip-deleted",
+      "match": "delet",
+      "card": {
+        "id": "skip-deleted",
+        "quote": "q3"
+      }
+    }
+  ]
+}

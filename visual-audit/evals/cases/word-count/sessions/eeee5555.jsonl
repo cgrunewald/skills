@@ -1,0 +1,5 @@
+{"role": "user", "text": "small cli that counts the words in a text file. python, no dependencies. print just the number so i can pipe it", "at": "2026-12-01T09:00:00Z"}
+{"role": "assistant", "text": "Done: wc.py prints only the number.", "at": "2026-12-01T09:01:00Z"}
+{"role": "user", "text": "perfect, also take stdin when there is no file", "at": "2026-12-01T09:02:00Z"}
+{"role": "assistant", "text": "Done.", "at": "2026-12-01T09:03:00Z"}
+{"role": "user", "text": "nice, commit it", "at": "2026-12-01T09:04:00Z"}

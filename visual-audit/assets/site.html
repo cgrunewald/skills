@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: file:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Visual audit</title>
+<style>
+:root {
+  --paper: #f2f4f8; --sheet: #ffffff; --ink: #1c2340; --soft: #59617f; --rule: #d3d8e6;
+  --said: #4338b8; --said-wash: #e9e8fa; --met: #0b7a5f; --partial: #9a5b00; --missing: #bb1f4f; --changed: #6b6f8a; --unclear: #2d6cb0;
+  --voice: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+  --plain: "Avenir Next", "Segoe UI Variable Text", "Segoe UI", "Noto Sans", sans-serif;
+  --code: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #171b2e; --sheet: #20263d; --ink: #e8ebf7; --soft: #a5adca; --rule: #384060;
+    --said: #b0a8ff; --said-wash: #2d2b55; --met: #53cda8; --partial: #f0b04f; --missing: #ff86a8; --changed: #9da3c0; --unclear: #82b9f5; }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--plain); overflow-wrap: break-word; }
+body.live { padding-bottom: 150px; }
+button, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--said); outline-offset: 2px; border-radius: 3px; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+main a { color: inherit; text-decoration-color: var(--soft); text-underline-offset: 3px; }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.bar .wrap { display: flex; gap: 8px 22px; align-items: center; min-height: 56px; flex-wrap: wrap; padding-block: 8px; }
+.bar b { font-weight: 600; }
+.bar nav { display: flex; gap: 4px 18px; flex-wrap: wrap; margin-right: auto; }
+.bar nav a { color: var(--soft); text-decoration: none; font-size: 15px; }
+.bar nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.bar select { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 8px; font-size: 15px; max-width: 100%; }
+
+/* opening */
+.goal { padding: 64px 0 20px; }
+.goal h1 { max-width: 900px; font-size: clamp(30px, 4.6vw, 50px); line-height: 1.12; font-weight: 600; letter-spacing: -.018em; text-wrap: balance; }
+.goal .body { font-size: 19px; margin-top: 20px; max-width: 66ch; color: var(--soft); }
+.goal .voice { margin-top: 26px; }
+.reading { background: var(--said-wash); border-radius: 8px; padding: 14px 18px; margin-top: 28px; }
+.reading progress { width: 100%; height: 8px; accent-color: var(--said); display: block; margin-top: 8px; }
+.old { background: var(--said-wash); padding: 12px 0; }
+.old button { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+section.part { padding: 56px 0 0; }
+section.part > h2 + article { margin-top: 18px; }
+section.part > h2 { font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
+section.part > h2 + p { color: var(--soft); max-width: 72ch; margin: 6px 0 18px; text-wrap: pretty; }
+h3.area { font-size: 19px; font-weight: 600; margin: 30px 0 4px; }
+
+/* the user's words: the only serif on the page */
+.voice { font: 400 19px/1.42 var(--voice); color: var(--said); max-width: 62ch; }
+.voice + .voice { margin-top: 12px; }
+.voice footer { font: 400 14px/1.4 var(--plain); color: var(--soft); margin-top: 3px; }
+.voice.agent { font: 400 15px/1.5 var(--plain); color: var(--ink); border-left: 2px solid var(--rule); padding-left: 12px; }
+
+/* said -> built */
+.tally { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 10px; }
+.tally button { border: 1px solid var(--rule); background: var(--sheet); border-radius: 99px; padding: 5px 14px; }
+.tally button[aria-pressed=true] { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); }
+.tally b { color: var(--c); font-weight: 600; }
+.ask { display: grid; grid-template-columns: minmax(0, 5fr) 120px minmax(0, 6fr); padding: 26px 0; border-top: 1px solid var(--rule); }
+.ask > svg { width: 120px; height: 44px; margin-top: -7px; overflow: visible; }
+.ask h3, .decision h3, .case h3, .open h3, .qa h3 { font-size: 19px; line-height: 1.32; font-weight: 600; }
+.state { color: var(--c); font-weight: 600; }
+.meta { font-size: 15px; color: var(--soft); margin-top: 4px; }
+.gap { margin-top: 8px; }
+.body { margin-top: 8px; max-width: 68ch; }
+.body p + p { margin-top: 10px; }
+.met { --c: var(--met); } .works { --c: var(--met); } .current { --c: var(--met); }
+.partial { --c: var(--partial); } .missing { --c: var(--missing); } .changed, .reversed { --c: var(--changed); }
+.unclear, .planned { --c: var(--unclear); }
+.proof { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding: 0; list-style: none; }
+.proof li, code { font-family: var(--code); font-size: .84em; background: color-mix(in srgb, var(--ink) 7%, transparent); border-radius: 4px; padding: 2px 6px; overflow-wrap: anywhere; }
+.about { background: none; border: 0; padding: 0; margin-top: 12px; color: var(--said); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.news { font-size: 14px; color: var(--ink); background: var(--said-wash); border-radius: 4px; padding: 2px 8px; display: inline-block; margin-bottom: 6px; }
+.fresh { animation: arrive 1.8s ease-out; }
+@keyframes arrive { from { background: var(--said-wash); } }
+
+/* decisions: a fork with one road taken */
+.decision { padding: 26px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 44px; }
+.fork { padding: 0; list-style: none; }
+.fork li { position: relative; padding: 0 0 16px 40px; }
+.fork li::before { content: ""; position: absolute; left: 9px; top: -8px; bottom: 0; border-left: 2px solid var(--rule); }
+.fork li:last-child::before { bottom: auto; height: 20px; }
+.fork li::after { content: ""; position: absolute; left: 9px; top: 11px; width: 20px; border-top: 2px dashed var(--rule); }
+.fork li.taken { background: var(--sheet); border: 2px solid var(--c); border-radius: 8px; padding: 12px 16px; margin: 0 0 18px; }
+.fork li.taken::before, .fork li.taken::after { display: none; }
+.fork li.taken:not(:last-child) { margin-bottom: 18px; }
+.fork b { font-weight: 600; } .fork span { display: block; color: var(--soft); font-size: 15px; }
+.reversed .fork li.taken b, .gone { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+/* use cases */
+.case { padding: 26px 0; border-top: 1px solid var(--rule); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px 0; list-style: none; padding: 0; margin: 18px 0 0; counter-reset: s; }
+.steps li { counter-increment: s; padding: 18px 20px 0 0; position: relative; border-top: 2px solid var(--ink); font-size: 15px; line-height: 1.45; }
+.steps li::before { content: counter(s); position: absolute; top: -13px; left: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 600; display: grid; place-items: center; }
+.steps b { display: block; font-weight: 600; font-size: 16px; }
+
+/* blocks */
+.blocks > * { margin-top: 18px; }
+pre { margin: 0; font: 400 13.5px/1.5 var(--code); background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+figcaption, .cap { font-size: 14px; color: var(--soft); margin-bottom: 5px; }
+.example { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th { text-align: left; font-weight: 600; } th, td { padding: 8px 14px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; }
+.compare > div { padding: 14px 16px; border: 1px dashed var(--rule); border-radius: 8px; }
+.compare > .chosen { border: 2px solid var(--met); background: var(--sheet); }
+.compare ul { padding-left: 18px; margin-top: 6px; font-size: 15px; }
+.bars { display: grid; grid-template-columns: fit-content(40%) 1fr auto; gap: 8px 14px; align-items: center; font-size: 15px; }
+.bars i { display: block; height: 14px; background: var(--said); border-radius: 0 3px 3px 0; min-width: 2px; }
+.bars span:nth-child(3n) { font-variant-numeric: tabular-nums; }
+.flow { position: relative; }
+.flow svg { position: absolute; inset: 0; overflow: visible; }
+.flow path { fill: none; stroke-linejoin: round; stroke: var(--soft); stroke-width: 1.6; } .flow marker path { fill: var(--soft); stroke: none; }
+.flow div { position: absolute; display: grid; place-items: center; text-align: center; font-size: 14.5px; line-height: 1.25; padding: 4px 10px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: 8px; }
+.flow em { position: absolute; font-style: normal; font-size: 13px; line-height: 1.3; color: var(--soft); background: var(--paper); padding: 0 4px; transform: translate(-50%, -50%); white-space: nowrap; }
+.blocks img { max-width: 100%; height: auto; display: block; border-radius: 6px; }
+.blocks img.drawn { background: #fff; padding: 12px; width: 100%; max-height: 560px; object-fit: contain; }
+
+/* how it took shape */
+.time { list-style: none; padding: 0; margin-top: 22px; }
+.time > li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 0 26px; }
+.time time { color: var(--soft); text-align: right; padding-top: 1px; }
+.time ul { list-style: none; padding: 0 0 24px 26px; border-left: 2px solid var(--rule); }
+.time > li:last-child ul { border-color: transparent; }
+.time li li { position: relative; padding: 2px 0; }
+.time li li::before { content: ""; position: absolute; left: -33px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 3px solid var(--said); }
+.time li li.d::before { border-radius: 2px; transform: rotate(45deg); border-color: var(--ink); }
+.time a { color: inherit; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.time small { font-size: 15px; color: var(--soft); }
+
+/* open points, questions */
+.open { padding: 22px 0; border-top: 1px solid var(--rule); }
+.open .options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.open .options > * { border: 1px solid var(--rule); background: var(--sheet); border-radius: 8px; padding: 7px 14px; text-align: left; }
+.qa { padding: 28px 0; border-top: 1px solid var(--rule); }
+.qa .voice { font-size: 22px; }
+.qa h3 { margin-top: 16px; font-size: 21px; }
+.busy { margin-top: 14px; padding: 0; list-style: none; color: var(--soft); }
+.busy li:last-child { color: var(--ink); } .busy li:last-child::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: dots 1.4s steps(4) infinite; }
+@keyframes dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+details.log { margin: 56px 0 48px; border-top: 1px solid var(--rule); padding-top: 18px; color: var(--soft); }
+details.log summary { cursor: pointer; } details.log li { margin-top: 6px; } details.log h3 { font-size: 16px; color: var(--ink); margin-top: 18px; }
+
+/* composer */
+.composer { position: fixed; inset: auto 0 0; z-index: 6; background: var(--sheet); border-top: 1px solid var(--rule); padding: 12px 0 14px; }
+.composer form { display: flex; gap: 10px; align-items: flex-end; }
+.composer textarea { flex: 1; min-width: 0; resize: none; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 9px 13px; font: 400 18px/1.4 var(--voice); color: var(--said); max-height: 180px; }
+.composer textarea::placeholder { color: var(--soft); opacity: 1; }
+.composer .go { background: var(--said); color: var(--sheet); border: 0; border-radius: 8px; padding: 11px 20px; font-weight: 600; }
+.composer .go:disabled { opacity: .5; cursor: default; }
+.line { display: flex; justify-content: space-between; gap: 4px 18px; flex-wrap: wrap; font-size: 14.5px; margin-bottom: 8px; color: var(--soft); }
+.line i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; background: var(--changed); }
+.line .listening i { background: var(--met); } .line .working i { background: var(--partial); } .line .lost i { background: var(--missing); }
+.line button { border: 0; background: none; text-decoration: underline; padding: 0 0 0 8px; }
+.line .err { color: var(--missing); }
+
+@media (max-width: 760px) {
+  .wrap { padding: 0 18px; }
+  .goal { padding-top: 38px; }
+  .ask { grid-template-columns: 26px minmax(0, 1fr); gap: 12px 14px; }
+  .ask > .words { grid-column: 1 / -1; }
+  .ask > svg { width: 26px; height: 100%; margin: 0; display: none; }
+  .ask > .built { grid-column: 1 / -1; border-left: 3px solid var(--c); padding-left: 16px; }
+  .ask.missing > .built, .ask.partial > .built { border-left-style: dashed; } .ask.unclear > .built { border-left-style: dotted; }
+  .decision { grid-template-columns: minmax(0, 1fr); }
+  .time > li { grid-template-columns: minmax(0, 1fr); } .time time { text-align: left; padding-bottom: 4px; }
+  .time ul { margin-left: 8px; }
+  .bar nav { display: none; } .bar b { margin-right: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+@media print { .bar, .composer, .about, .tally { display: none; } }
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><b id="name"></b><nav id="nav" aria-label="Sections"></nav><select id="pick" aria-label="Which audit to show"></select></div></div>
+<div id="old"></div>
+<main class="wrap" id="main"></main>
+<div class="composer" id="composer" hidden><div class="wrap">
+  <div class="line"><span id="link" role="status"></span><span id="subject"></span></div>
+  <form id="form"><textarea id="text" rows="1" maxlength="2000" aria-label="Your question" placeholder="Ask about anything here, or say what it got wrong"></textarea><button class="go">Ask</button></form>
+</div></div>
+<script>
+"use strict";
+let data = /*DATA*/null;
+const KEY = new URLSearchParams(location.search).get("key"), LIVE = !!data.live;
+let shown = null, filter = null, about = null, known = null, online = true;
+const $ = id => document.getElementById(id);
+
+// Text only ever enters the page as text nodes.
+function el(tag, props, ...kids) {
+  const [name, ...cls] = tag.split("."), n = document.createElement(name || "div");
+  if (cls.length) n.className = cls.join(" ");
+  for (const [k, v] of Object.entries(props || {})) if (v != null) k.startsWith("on") ? n.addEventListener(k.slice(2), v) : n.setAttribute(k, v);
+  n.append(...kids.flat(Infinity).filter(k => k != null && k !== false));
+  return n;
+}
+function rich(t) {
+  return String(t).split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).map(p => /^`.+`$/.test(p) ? el("code", 0, p.slice(1, -1)) : /^\*\*.+\*\*$/.test(p) ? el("strong", 0, p.slice(2, -2)) : p);
+}
+const paras = t => t ? el(".body", 0, t.split(/\n\s*\n/).map(p => el("p", 0, rich(p)))) : null;
+const day = at => { const d = new Date(at); return isNaN(d) ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+const SAY = { met: "Met", partial: "Partly met", missing: "Missing", changed: "Replaced later", unclear: "Unclear", works: "Works", planned: "Planned", current: "Current", reversed: "Reversed" };
+const ORDER = ["missing", "partial", "unclear", "met", "changed"];
+
+function cardsAt(n) {
+  return data.cards.map(c => {
+    const revs = c.revisions.filter(r => r.audit <= n), last = revs[revs.length - 1];
+    if (!last || !last.card) return null;
+    const before = [...revs].reverse().find(r => r.audit < last.audit);
+    return { ...last.card, touched: last.audit, isNew: !before || !before.card, was: before && before.card, rev: revs.length };
+  }).filter(Boolean);
+}
+
+const voice = q => el("blockquote" + (q.who === "user" ? ".voice" : ".voice.agent"), 0, q.who === "user" ? `“${q.text}”` : q.text,
+  el("footer", 0, [q.who === "user" ? "You" : "The agent", day(q.at)].filter(Boolean).join(", "), /^q\d/.test(q.ref) ? ", on this page" : ""));
+const proof = ev => ev && ev.length ? el("ul.proof", { "aria-label": "Evidence" }, ev.map(e => el("li", 0, e))) : null;
+const askAbout = (c, words = "Ask about this") => LIVE && latest() ? el("button.about", { type: "button", onclick: () => focusOn(c) }, words) : null;
+const latest = () => shown === null || shown === data.audits.length;
+function news(c) {
+  const n = shown || data.audits.length;
+  if (n < 2 || c.touched !== n) return null;
+  if (c.isNew) return el("p.news", 0, "New in this audit");
+  return c.was.status !== c.status && SAY[c.was.status] ? el("p.news", 0, `Was “${SAY[c.was.status].toLowerCase()}” before this audit`) : el("p.news", 0, "Updated in this audit");
+}
+function linkTo(id, all) { const c = all.find(x => x.id === id); return c ? el("a", { href: "#" + id }, c.title) : null; }
+
+// The line from your words to the work: whole, broken, stopped short, or turned away.
+function thread(status) {
+  const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg");
+  s.setAttribute("viewBox", "0 0 120 44"); s.setAttribute("aria-hidden", "true");
+  const c = `var(--${status})`, add = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); s.append(n); };
+  const line = (d, dash) => add("path", { d, fill: "none", stroke: c, "stroke-width": 2.5, "stroke-linecap": "round", ...(dash ? { "stroke-dasharray": dash } : {}) });
+  add("circle", { cx: 16, cy: 22, r: 4, fill: "var(--said)" });
+  if (status === "met") { line("M24 22H94"); add("circle", { cx: 101, cy: 22, r: 6, fill: c }); }
+  if (status === "partial") { line("M24 22H60"); line("M68 22H92", "1 8"); add("circle", { cx: 101, cy: 22, r: 6, fill: "none", stroke: c, "stroke-width": 2.5 }); add("path", { d: "M101 16a6 6 0 0 0 0 12z", fill: c }); }
+  if (status === "missing") { line("M24 22H46"); line("M42 15l8 14"); add("circle", { cx: 101, cy: 22, r: 6, fill: "none", stroke: c, "stroke-width": 2.5 }); }
+  if (status === "changed") { line("M24 22H52C70 22 72 30 72 46"); line("M66 40l6 7 6-7"); }
+  if (status === "unclear") { line("M24 22H92", "1 8"); add("circle", { cx: 101, cy: 22, r: 6, fill: "none", stroke: c, "stroke-width": 2.5, "stroke-dasharray": "3 3" }); }
+  return s;
+}
+
+// Blocks
+function stepList(v) { return el("ol.steps", 0, v.map(x => typeof x === "string" ? el("li", 0, rich(x)) : el("li", 0, el("b", 0, rich(x.title)), x.detail ? rich(x.detail) : null))); }
+function example(v) { return el(".example", 0, ["input", "output"].map(k => el("figure", 0, el("figcaption", 0, k === "input" ? "In" : "Out"), el("pre", 0, v[k])))); }
+function flow(v, width) {
+  // Nodes go in layers by their longest path from a start; an edge that closes a loop is drawn but does not push.
+  const ids = v.nodes.map(n => n.id), out = Object.fromEntries(ids.map(i => [i, []])), depth = Object.fromEntries(ids.map(i => [i, 0])), mark = {}, back = new Set();
+  v.edges.forEach((e, i) => out[e.from].push([e.to, i]));
+  const order = [], visit = i => { mark[i] = 1; for (const [t, k] of out[i]) mark[t] === 1 ? back.add(k) : mark[t] || visit(t); mark[i] = 2; order.unshift(i); };
+  ids.forEach(i => mark[i] || visit(i));
+  for (const i of order) for (const [t, k] of out[i]) if (!back.has(k)) depth[t] = Math.max(depth[t], depth[i] + 1);
+  const layers = []; ids.forEach(i => (layers[depth[i]] ||= []).push(i));
+  // Boxes are as high as their longest label needs, and gaps as wide as the labels in them. Too wide for the page means top to bottom.
+  const lines = (t, w) => { let n = 1, x = 0; for (const word of t.split(/\s+/)) { const l = word.length * 7.6; if (x && x + l > w) { n++; x = 0; } x += l + 4; n += Math.max(0, Math.ceil(l / w) - 1); } return n; };
+  const jumps = v.edges.filter(e => depth[e.to] - depth[e.from] !== 1).length;
+  const wide = layers.slice(1).map((_, i) => Math.max(jumps ? 52 : 40, ...v.edges.filter(e => e.label && depth[e.from] === i && depth[e.to] === i + 1).map(e => e.label.length * 7 + 50)));
+  const length = w => layers.length * w + wide.reduce((x, y) => x + y, 0) + (jumps ? 60 : 0), fits = [170, 150, 130].find(w => length(w) <= width), down = !fits && layers.length > 2;
+  const W = fits || 150, H = Math.max(46, 18 + 18.2 * Math.max(...v.nodes.map(n => lines(n.label, W - 24)))), gaps = down ? wide.map(() => 52) : wide;
+  const gapSide = 24, main = down ? H : W, side = down ? W : H, start = layers.map((_, a) => a * main + gaps.slice(0, a).reduce((x, y) => x + y, 0));
+  const most = Math.max(...layers.map(l => l.length)), span = most * (side + gapSide) - gapSide, long = start[start.length - 1] + main, pos = {};
+  layers.forEach((l, a) => {
+    if (a) l.sort((x, y) => mid(x) - mid(y));
+    l.forEach((i, b) => { const m = start[a], s = (span - (l.length * (side + gapSide) - gapSide)) / 2 + b * (side + gapSide); pos[i] = down ? [s, m] : [m, s]; });
+  });
+  function mid(i) { const from = v.edges.filter(e => e.to === i && pos[e.from]).map(e => pos[e.from][down ? 0 : 1]); return from.length ? from.reduce((a, b) => a + b) / from.length : 0; }
+  // Edges that loop back or skip a layer run in a lane outside the nodes, and cross only the gaps between layers.
+  const lanes = jumps, pad = lanes ? 30 : 0, room = lanes ? 22 + 16 * lanes : 0;
+  const w = (down ? span + room + 70 * !!lanes : long + 2 * pad), h = (down ? long + 2 * pad : span + room + 8 * !!lanes), box = el(".flow", { style: `width:${w}px;height:${h}px`, role: "img", "aria-label": v.edges.map(e => { const n = i => v.nodes.find(x => x.id === i).label; return `${n(e.from)} to ${n(e.to)}${e.label ? " (" + e.label + ")" : ""}`; }).join("; ") || v.nodes.map(n => n.label).join("; ") });
+  const ox = down ? 0 : pad, oy = down ? pad : 0, id = "a" + Math.random().toString(36).slice(2), paths = [], tags = [];
+  let lane = 0;
+  v.edges.forEach((e, k) => {
+    const [x1, y1] = pos[e.from], [x2, y2] = pos[e.to], step = depth[e.to] - depth[e.from];
+    let d, lx, ly;
+    if (step === 1) {
+      const [a, b, c, f] = down ? [x1 + W / 2, y1 + H, x2 + W / 2, y2 - 2] : [x1 + W, y1 + H / 2, x2 - 2, y2 + H / 2];
+      d = down ? `M${a} ${b}C${a} ${(b + f) / 2} ${c} ${(b + f) / 2} ${c} ${f}` : `M${a} ${b}C${(a + c) / 2} ${b} ${(a + c) / 2} ${f} ${c} ${f}`;
+      lx = (a + c) / 2; ly = (b + f) / 2;
+    } else {
+      const far = span + 6 + 16 * ++lane, [m1, s1, m2, s2] = down ? [y1 + H, x1 + W / 2, y2, x2 + W / 2] : [x1 + W, y1 + H / 2, x2, y2 + H / 2];
+      const pt = (m, t) => down ? [t, m] : [m, t], pts = [pt(m1, s1), pt(m1 + 16, s1), pt(m1 + 16, far), pt(m2 - 20, far), pt(m2 - 20, s2), pt(m2 - 2, s2)];
+      d = "M" + pts.map(p => p.join(" ")).join("L");
+      [lx, ly] = down ? [far + 4, (m1 + m2) / 2] : [(m1 + m2) / 2, far];
+    }
+    paths.push(`<path d="${d}" marker-end="url(#${id})"/>`);
+    if (e.label) tags.push(el("em", { style: `left:${lx + ox}px;top:${ly + oy}px` }, e.label));
+  });
+  const art = el("div"); // numbers only, so markup is safe here
+  art.innerHTML = `<svg width="${w}" height="${h}" aria-hidden="true"><defs><marker id="${id}" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z"/></marker></defs><g transform="translate(${ox} ${oy})">${paths.join("")}</g></svg>`;
+  box.append(art.firstChild, ...v.nodes.map(n => el("div", { style: `left:${pos[n.id][0] + ox}px;top:${pos[n.id][1] + oy}px;width:${W}px;height:${H}px` }, n.label)), ...tags);
+  return el(".scroll", { style: "padding:4px 2px 8px" }, box);
+}
+const BLOCK = {
+  text: v => paras(v), steps: stepList, example, flow: v => flow(v, $("main").clientWidth - parseFloat(getComputedStyle($("main")).paddingLeft) * 2 - 4),
+  compare: v => el(".compare", 0, v.map(x => el(x.chosen ? "div.chosen" : "div", 0, el("b", 0, x.name), x.chosen ? el(".state.met", 0, "Chosen") : null, el("ul", 0, x.points.map(p => el("li", 0, rich(p))))))),
+  table: v => { const num = v.head.map((_, i) => v.rows.every(r => typeof r[i] === "number")), cell = t => (x, i) => el(num[i] ? t + ".n" : t, 0, typeof x === "number" ? x.toLocaleString() : rich(x)); return el(".scroll", 0, el("table", 0, el("thead", 0, el("tr", 0, v.head.map(cell("th")))), el("tbody", 0, v.rows.map(r => el("tr", 0, r.map(cell("td"))))))); },
+  bars: v => { const top = Math.max(...v.items.map(x => x.value)) || 1; return el("figure", 0, v.title ? el("figcaption", 0, v.title) : null, el(".bars", 0, v.items.flatMap(x => [el("span", 0, x.label), el("span", 0, el("i", { style: `width:${100 * x.value / top}%` })), el("span", 0, x.value.toLocaleString() + (v.unit ? " " + v.unit : ""))]))); },
+  code: v => el("figure", 0, v.file ? el("figcaption", 0, v.file) : null, el("pre", 0, v.text)),
+  svg: v => el("img.drawn", { alt: v.alt, src: "data:image/svg+xml," + encodeURIComponent(v.markup) }), // as an image it cannot run scripts
+  image: v => el("img", { alt: v.alt, loading: "lazy", src: LIVE ? `/image?key=${encodeURIComponent(KEY)}&path=${encodeURIComponent(v.path)}` : "../../" + v.path.split("/").map(encodeURIComponent).join("/") }),
+};
+const blocks = list => list && list.length ? el(".blocks", 0, list.map(b => { const k = Object.keys(b)[0]; try { return BLOCK[k](b[k]); } catch (e) { return el("p.meta", 0, `This ${k} could not be drawn.`); } })) : null;
+
+// Sections
+function requirement(c, all) {
+  const to = c.replaced_by && linkTo(c.replaced_by, all);
+  return el(`article.ask.${c.status}`, { id: c.id }, el(".words", 0, c.quotes.filter(q => q.who === "user").map(voice)), thread(c.status),
+    el(".built", 0, news(c), el("h3", 0, c.title), el("p.state", 0, SAY[c.status]), to ? el("p.meta", 0, "Now: ", to) : null, c.gap ? el("p.gap", 0, rich(c.gap)) : null,
+      paras(c.body), proof(c.evidence), blocks(c.blocks), askAbout(c)));
+}
+function decision(c, all) {
+  const to = c.replaced_by && linkTo(c.replaced_by, all);
+  return el(`article.decision.${c.status}`, { id: c.id },
+    el("div", 0, news(c), el("h3", 0, c.title), el("p.meta", 0, c.by === "user" ? "You decided this" : "The agent decided this", c.status === "reversed" ? ", and it was reversed" : ""), to ? el("p.meta", 0, "Now: ", to) : null,
+      paras(c.body), el("div", { style: "margin-top:16px" }, c.quotes.map(voice)), proof(c.evidence), askAbout(c)),
+    el("div", 0, el("ul.fork", 0, el("li.taken", 0, el("b", 0, c.chosen), el("span", 0, rich(c.why))), (c.alternatives || []).map(a => el("li", 0, el("b", 0, a.name), a.why_not ? el("span", 0, rich(a.why_not)) : null))), blocks(c.blocks)));
+}
+function usecase(c) {
+  return el(`article.case.${c.status}`, { id: c.id }, news(c), el("h3", 0, c.title), el("p.meta", 0, c.who, ". ", el("span.state", 0, SAY[c.status])), c.gap ? el("p.gap", 0, rich(c.gap)) : null, paras(c.body),
+    stepList(c.steps), c.example ? el("div", { style: "margin-top:20px" }, example(c.example)) : null, blocks(c.blocks), c.quotes.length ? el("div", { style: "margin-top:18px" }, c.quotes.map(voice)) : null, proof(c.evidence), askAbout(c));
+}
+function openPoint(c) {
+  return el("article.open", { id: c.id }, news(c), el("h3", 0, c.title), paras(c.body), c.options && c.options.length ? el(".options", 0, c.options.map(o => LIVE && latest() ? el("button", { type: "button", onclick: () => focusOn(c, o) }, o) : el("span", 0, o))) : null,
+    blocks(c.blocks), c.quotes.length ? el("div", { style: "margin-top:14px" }, c.quotes.map(voice)) : null, proof(c.evidence), askAbout(c, "Settle this"));
+}
+function question(q, all) {
+  const a = q.answer, c = q.about && all.find(x => x.id === q.about);
+  return el("article.qa", { id: q.id }, el("blockquote.voice", 0, `“${q.text}”`, el("footer", 0, day(q.at), c ? [", about ", linkTo(c.id, all)] : null)),
+    a ? [el("h3", 0, a.title), blocks(a.blocks), a.quotes.length ? el("div", { style: "margin-top:18px" }, a.quotes.map(voice)) : null, proof(a.evidence), a.cards.length ? el("p.meta", 0, "Changed on this page: ", a.cards.map(i => linkTo(i, all)).filter(Boolean).flatMap((x, i) => i ? [", ", x] : [x])) : null]
+      : q.progress.length ? el("ul.busy", 0, q.progress.map(p => el("li", 0, p)))
+      : el("p.meta", 0, data.live && data.live.session !== "away" ? "Your session has this question." : "Saved. It is answered the next time visual-audit runs in a session."));
+}
+function timeline(cards, all) {
+  const at = {};
+  for (const c of cards) {
+    const first = c.quotes.map(q => q.at).filter(x => !isNaN(new Date(x))).sort((a, b) => new Date(a) - new Date(b))[0];
+    if (first) (at[new Date(first).toLocaleDateString("sv")] ||= []).push({ c, first });
+  }
+  return el("ol.time", 0, Object.keys(at).sort().map(d => el("li", 0, el("time", { datetime: d }, day(at[d][0].first)), el("ul", 0, at[d].sort((a, b) => new Date(a.first) - new Date(b.first)).map(({ c }) => {
+    const over = c.status === "changed" || c.status === "reversed", to = over && c.replaced_by && linkTo(c.replaced_by, all);
+    return el(c.type === "decision" ? "li.d" : "li", 0, el(over ? "a.gone" : "a", { href: "#" + c.id }, c.title), to ? el("small", 0, " became ", to) : null);
+  })))));
+}
+
+function render() {
+  const n = shown || data.audits.length, all = cardsAt(n), of = t => all.filter(c => c.type === t), goal = of("goal")[0], a = data.audits[n - 1], nav = [], parts = [];
+  const section = (id, short, title, sub, kids) => { nav.push(el("a", { href: "#" + id }, short)); parts.push(el("section.part", { id }, el("h2", 0, title), sub ? el("p", 0, sub) : null, kids)); };
+  document.title = data.project + ", visual audit";
+  $("name").textContent = data.project;
+  const running = a && !a.finished;
+  parts.push(el("header.goal", { id: goal ? "goal" : null }, el("h1", 0, goal ? goal.title : a ? "Reading your sessions to find out what you wanted" : "No audit yet"), goal ? paras(goal.body) : null, goal ? el("div", 0, goal.quotes.map(voice)) : null, goal ? blocks(goal.blocks) : null,
+    a && a.focus ? el("p.meta", 0, "This audit looked most closely at: ", a.focus) : null,
+    running ? el(".reading", { role: "status" }, `Audit ${n} is ${LIVE || !latest() ? "under way" : "not finished"}: ${a.covered.length} of ${plural(a.sessions.length, "session")} read. `, a.notes.length ? a.notes[a.notes.length - 1].text : "", a.sessions.length ? el("progress", { max: a.sessions.length, value: a.covered.length, "aria-label": "Sessions read" }) : null) : null));
+  const reqs = of("requirement").sort((x, y) => ORDER.indexOf(x.status) - ORDER.indexOf(y.status));
+  if (reqs.length) {
+    if (filter && !reqs.some(c => c.status === filter)) filter = null;
+    const live = reqs.filter(c => c.status !== "changed"), count = s => reqs.filter(c => c.status === s).length;
+    section("asks", "Asked and built", "What you asked for, and what was built", `${count("met")} of ${plural(live.length, "request")} ${live.length === 1 ? "is" : "are"} met. Your words are on the left, and the project today is on the right.`, [
+      el(".tally", { role: "group", "aria-label": "Show only" }, el("button", { type: "button", "aria-pressed": !filter, onclick: () => { filter = null; render(); } }, `All ${reqs.length}`),
+        ORDER.filter(count).map(s => el("button." + s, { type: "button", "aria-pressed": filter === s, onclick: () => { filter = filter === s ? null : s; render(); } }, el("b", 0, SAY[s]), ` ${count(s)}`))),
+      reqs.filter(c => !filter || c.status === filter).map(c => requirement(c, all))]);
+  }
+  if (of("question").length) section("open", "To settle", "Still to settle", "Points your sessions left open.", of("question").map(openPoint));
+  const dec = of("decision");
+  if (dec.length) section("decisions", "Decisions", "Decisions that shaped it", "The framed option is the one taken. The dashed ones were not.", ["product", "technical"].flatMap(k => {
+    const list = dec.filter(c => c.area === k).sort((x, y) => (x.status === "reversed") - (y.status === "reversed"));
+    return list.length ? [el("h3.area", 0, k === "product" ? "Product" : "Technical"), ...list.map(c => decision(c, all))] : [];
+  }));
+  if (of("usecase").length) section("cases", "Use cases", "How it gets used", null, of("usecase").map(usecase));
+  const dated = all.filter(c => ["requirement", "decision"].includes(c.type) && c.quotes.length);
+  if (dated.length > 2) section("time", "Timeline", "How it took shape", "Requests are circles, decisions are diamonds, each on the day it first came up.", timeline(dated, all));
+  const qs = data.questions.filter(q => q.audit <= n);
+  if (qs.length) section("questions", "Questions", "Your questions", null, [...qs].reverse().map(q => question(q, all)));
+  if (a) parts.push(el("details.log", 0, el("summary", 0, "Audit log"), [...data.audits].reverse().map(x => el("div", 0, el("h3", 0, `Audit ${x.n}, ${day(x.at)}`), x.summary ? el("p", 0, x.summary) : null, el("ul", 0, el("li", 0, `${x.covered.length} of ${plural(x.sessions.length, "session")} read`), x.notes.map(m => el("li", 0, m.text)))))));
+  const wasOpen = document.querySelector("details.log")?.open;
+  const at = anchor();
+  $("main").replaceChildren(...parts); $("nav").replaceChildren(...nav);
+  if (wasOpen) document.querySelector("details.log").open = true;
+  if (at) { const e = $(at.id); if (e) scrollBy(0, e.getBoundingClientRect().top - at.top); }
+  const now = new Map(all.map(c => [c.id, c.rev]).concat(data.questions.map(q => [q.id, q.progress.length + (q.answer ? 1000 : 0)])));
+  if (known) for (const [id, r] of now) if (known.get(id) !== r) $(id)?.classList.add("fresh");
+  known = now;
+  $("pick").hidden = data.audits.length < 2;
+  $("pick").replaceChildren(...data.audits.map(x => el("option", { value: x.n, ...(x.n === n ? { selected: "" } : {}) }, `Audit ${x.n}, ${day(x.at)}${x.n === data.audits.length ? " (latest)" : ""}`)).reverse());
+  $("old").replaceChildren(...(latest() ? [] : [el(".old", 0, el(".wrap", 0, `This is how things stood after audit ${n}. `, el("button", { type: "button", onclick: () => { shown = null; known = null; render(); } }, "Show the latest")))]));
+  composer();
+}
+// Cards arrive while the page is being read, so hold on to what is at the top of the window.
+function anchor() {
+  if (scrollY < 80) return null;
+  for (const e of $("main").querySelectorAll("article[id], section[id]")) { const r = e.getBoundingClientRect(); if (r.bottom > 80 && e.tagName === "ARTICLE") return { id: e.id, top: r.top }; }
+  return null;
+}
+
+function composer() {
+  const on = LIVE && latest() && data.audits.length;
+  $("composer").hidden = !on; document.body.classList.toggle("live", !!on);
+  if (!on) return;
+  const s = online ? data.live.session : "lost";
+  const words = { listening: "Your session is listening", working: "Your session is working on an answer", away: "No session is listening. Questions are saved for the next one", lost: "The page lost its server. Run visual-audit again; this tab reconnects by itself" }[s];
+  const line = el("span." + s, 0, el("i"), words);
+  if ($("link").textContent !== words) $("link").replaceChildren(line); else $("link").firstChild.className = s;
+  $("subject").replaceChildren(...(about ? [`About: ${about.title}`, el("button", { type: "button", onclick: () => { about = null; composer(); } }, "Remove")] : []));
+}
+function focusOn(c, text) { about = { id: c.id, title: c.title }; if (text) $("text").value = text; composer(); grow(); $("text").focus(); }
+function grow() { const t = $("text"); t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
+async function send(ev) {
+  ev.preventDefault();
+  const text = $("text").value.trim(), go = document.querySelector(".go");
+  if (!text || go.disabled) return;
+  go.disabled = true;
+  try {
+    const r = await fetch("/ask", { method: "POST", headers: { "X-Audit-Key": KEY, "Content-Type": "application/json" }, body: JSON.stringify({ text, about: about && about.id }) });
+    if (!r.ok) throw new Error(await r.text());
+    const { id } = await r.json();
+    $("text").value = ""; about = null; grow(); composer();
+    const go_ = (n = 0) => $(id) ? $(id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }) : n < 40 && setTimeout(go_, 50, n + 1);
+    go_();
+  } catch (e) { $("subject").replaceChildren(el("span.err", 0, "Not sent: " + (online ? e.message : "the page has lost its server") + ". Your text is still here.")); }
+  go.disabled = false;
+}
+$("form").addEventListener("submit", send);
+$("text").addEventListener("input", grow);
+$("text").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) send(e); });
+$("pick").addEventListener("change", e => { shown = +e.target.value === data.audits.length ? null : +e.target.value; known = null; render(); });
+render();
+if (location.hash) $(location.hash.slice(1))?.scrollIntoView();
+if (LIVE) {
+  let stamp = JSON.stringify([data.audits, data.cards, data.questions]);
+  const es = new EventSource("/events?key=" + encodeURIComponent(KEY));
+  es.onmessage = m => {
+    online = true; const d = JSON.parse(m.data), next = JSON.stringify([d.audits, d.cards, d.questions]), away = d.live.session !== data.live.session;
+    data = d; if (next !== stamp || away) { stamp = next; render(); } else composer();
+  };
+  es.onerror = () => { online = false; composer(); if (es.readyState === 2) setTimeout(() => location.reload(), 5000); };
+}
+</script>
+</body>
+</html>
