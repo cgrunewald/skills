@@ -55,7 +55,7 @@ CARGO_TARGET_DIR=target/clif CARGO_PROFILE_DEV_CODEGEN_BACKEND=cranelift \
 ```
 
 - **Gain here:** about a fifth less compiler time for full builds of two programs (20 and 200 crates). **After a small edit: none that we could see.** The edit is the case you wait for, so measure it in your project first. Its authors wrote 5 to 12 % for a large editor, early in 2026.
-- **Panics:** on macOS, `catch_unwind` in your code did not catch, and values were not dropped while a panic went up. A test that needs either fails or ends the whole test program. `#[should_panic]` worked. Windows has the same gap; Linux has support that is switched off (not run here).
+- **Panics:** on macOS, `catch_unwind` in your code did not catch, and values were not dropped while a panic went up. A test that needs either fails or ends the whole test program. `#[should_panic]` worked. By its documentation Windows has the same gap, and Linux has support that is switched off (neither run here).
 - `std::arch` SIMD is only partly there. The code is as slow as any debug code.
 - A test that fails only with Cranelift is not yet a bug: run it with LLVM. A test that passes still has to pass with LLVM before you hand over.
 - Code generation for dependencies only, own crates with LLVM, passed all those panic tests: `--config 'profile.dev.package."*".codegen-backend="cranelift"'` with `-Zcodegen-backend`.

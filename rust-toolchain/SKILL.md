@@ -49,7 +49,7 @@ For your own loop only. The final check, CI and releases use the project's compi
 | Engine | Use it | Not for |
 | --- | --- | --- |
 | Less debug info | always: about 15 % less compiler time, a third less disk | a debugger |
-| Cranelift, nightly only | if you wait for full debug builds: about a fifth less compiler time here, **nothing after a small edit** | tests with `catch_unwind` or cleanup after a panic (broken on macOS and Windows), SIMD |
+| Cranelift, nightly only | if you wait for full debug builds: about a fifth less compiler time here, **nothing after a small edit** | tests with `catch_unwind` or cleanup after a panic (broken on macOS, and on Windows by its documentation), SIMD |
 | Parallel front end | already on in nightly, 2 threads | raising it while other agents build |
 | Linker | Linux: mold or wild if linking dominates. x86-64 Linux already uses LLD | macOS: Apple's was as good or better |
 
