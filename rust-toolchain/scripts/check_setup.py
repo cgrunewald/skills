@@ -19,6 +19,9 @@ import sys
 
 TRUE = {"1", "true", "on", "yes"}
 
+INSTALL = (("brew", "brew install sccache"), ("cargo-binstall", "cargo binstall sccache"), ("pacman", "sudo pacman -S sccache"),
+           ("dnf", "sudo dnf install sccache"), ("apt-get", "sudo apt-get install sccache"), ("winget", "winget install Mozilla.sccache"))
+
 
 def read_toml(text):
     """{'profile.dev': {'debug': '1'}} from the plain part of a TOML file."""
@@ -89,7 +92,8 @@ def check_wrapper(f):
         if f.tools.get("sccache"):
             yield "FIX", "sccache is installed and not used: export RUSTC_WRAPPER=sccache for your own commands"
         else:
-            yield "NOTE", "no sccache: each new worktree builds all dependencies again. Ask the user before installing it"
+            yield "FIX", ("sccache is not installed: each new worktree builds all dependencies again. Offer to install it: `%s`. "
+                          "After a yes, follow references/sccache.md, Install" % install_command(f))
         return
     yield "OK", "compiler wrapper: %s (%s)" % (value, where)
     if "sccache" not in os.path.basename(value):
@@ -111,6 +115,14 @@ def check_wrapper(f):
     if errors:
         yield "FIX", ("sccache: %d write errors. Its server cannot write the cache, often because it was first started "
                       "in a sandbox: `sccache --stop-server`, then `--start-server` outside (tell others on this machine)" % errors)
+
+
+def install_command(f):
+    """The shortest way that this machine has. Package managers ship a ready program; cargo compiles it for minutes."""
+    for tool, command in INSTALL:
+        if f.tools.get(tool):
+            return command
+    return "cargo install sccache --locked"
 
 
 def check_incremental(f):
@@ -208,7 +220,7 @@ def gather(folder, env):
         manifest = read_toml(handle.read())
     facts = Facts(env, read_configs(folder, env), manifest, meta)
     facts.nightly = "nightly" in (output(["cargo", "-V"], folder) or "")
-    facts.tools = {name: shutil.which(name) for name in ("sccache", "cargo-nextest")}
+    facts.tools = {name: shutil.which(name) for name in ("sccache", "cargo-nextest", *(tool for tool, _ in INSTALL))}
     facts.worktrees = (output(["git", "worktree", "list", "--porcelain"], folder) or "worktree ").count("worktree ")
     wrapper, _ = facts.setting("build", "rustc-wrapper", "RUSTC_WRAPPER", "CARGO_BUILD_RUSTC_WRAPPER")
     if wrapper and "sccache" in os.path.basename(wrapper):

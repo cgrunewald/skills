@@ -32,8 +32,12 @@ class Wrapper(unittest.TestCase):
     def test_installed_and_unused_is_a_fix(self):
         self.assertEqual(levels(lines(cs.check_wrapper, {}, tools={"sccache": "/x"})), ["FIX"])
 
-    def test_missing_is_only_a_note(self):
-        self.assertEqual(levels(lines(cs.check_wrapper, {})), ["NOTE"])
+    def test_a_missing_sccache_is_offered_with_the_command_of_this_machine(self):
+        for tools, command in (({"brew": "/x", "apt-get": "/x"}, "brew install sccache"), ({"apt-get": "/x"}, "sudo apt-get install sccache"),
+                               ({}, "cargo install sccache --locked")):
+            (level, text), = lines(cs.check_wrapper, {}, tools=tools)
+            self.assertEqual(level, "FIX")
+            self.assertIn("`%s`" % command, text)
 
     def test_config_file_counts_and_env_wins(self):
         configs = [("/c", {"build": {"rustc-wrapper": "sccache"}})]
