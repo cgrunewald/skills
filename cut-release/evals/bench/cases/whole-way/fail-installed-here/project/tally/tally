@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""tally: add up the numbers in a text file, one per line."""
+import sys
+
+VERSION = "1.5.0"
+
+
+def total(lines):
+    return sum(float(l) for l in lines if l.strip())
+
+
+def main(args):
+    if args == ["--version"]:
+        return print("tally", VERSION)
+    if args[:1] == ["--mean"]:
+        with open(args[1]) as f:
+            lines = [l for l in f if l.strip()]
+        return print(f"{total(lines) / len(lines):g}")
+    with open(args[0]) as f:
+        print(f"{total(f):g}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

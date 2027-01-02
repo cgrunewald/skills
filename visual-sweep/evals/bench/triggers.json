@@ -1,0 +1,49 @@
+{
+ "neighbours": [
+  "../visual-audit",
+  "../bug-bash",
+  "../beautify-page"
+ ],
+ "prompts": [
+  {
+   "prompt": "theres flickering on the staircase when i walk past it",
+   "want": true,
+   "why": "a fault that shows only in motion"
+  },
+  {
+   "prompt": "the trees are floating above the hill in the game",
+   "want": true,
+   "why": "something without support"
+  },
+  {
+   "prompt": "finish the kitchen model and send me the walkthrough",
+   "want": true,
+   "why": "before showing 3D work"
+  },
+  {
+   "prompt": "why do i keep finding these holes in the walls of the house myself",
+   "want": true,
+   "why": "the user finds the faults"
+  },
+  {
+   "prompt": "show me where this project stands compared to what i asked for",
+   "want": false,
+   "why": "near miss: that is visual-audit"
+  },
+  {
+   "prompt": "the button on the settings page overlaps the text",
+   "want": false,
+   "why": "near miss: a flat page"
+  },
+  {
+   "prompt": "make the landing page look less generic",
+   "want": false,
+   "why": "near miss: page design"
+  },
+  {
+   "prompt": "whats a good polygon count for a tree in a mobile game",
+   "want": false,
+   "why": "near miss: a 3D question with nothing to check"
+  }
+ ]
+}

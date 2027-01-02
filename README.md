@@ -92,6 +92,16 @@ Design and run evals for a skill. Say "write evals for this skill" or "does this
 
 Runs go through Claude Code or Codex in a sandbox and use your quota. Both skills need Python 3.9 or later. Install them like check-check. Test them with `python3 -m unittest discover -s tests` in their folder (offline), and with `skill-bench/scripts/skill_bench.py run skill-miner` (real models).
 
+## cut-release, install-on-iphone, visual-sweep
+
+Three jobs that were asked for again and again, and were left half done.
+
+- **cut-release:** takes one "cut a new release" through to the end: checks, version, release page, package tap, the copy on your machine. It stops when a check fails, and writes the procedure down if the project has none.
+- **install-on-iphone:** gets an app onto your real phone. It looks at the phone before the long build, finds a certificate that the profile really holds, never uninstalls the old copy to get past an error, and reports built, installed and launched separately.
+- **visual-sweep:** looks for faults in a 3D scene before you see it. When you report one, it finds the others like it and adds a check for that kind.
+
+Each has an eval set for skill-bench. Install them like check-check.
+
 ## Ways of working
 
 Written from about 500 real sessions; [what prompts work](docs/what-prompts-work.md) has the findings. They have no evals yet.
@@ -112,7 +122,7 @@ Written from about 500 real sessions; [what prompts work](docs/what-prompts-work
 | **`overseer`** | One session runs the others: decode terse prompts, route them to the owning worktree session (Herdr) or a subagent, attach the standing rules to every brief, inspect the repo for its default branch, agent harness and standing worktrees, open or recycle a worktree session per feature, hold the proof and review bar, and report back in one numbered screen. Includes a prompt decoder, per-phase SDLC playbook, brief templates, and a read-only fleet snapshot script. |
 | **`pr-to-green`** | A pushed change is not a finished one. Arms a background CI watch after every push, classifies each failure (this change, already red on the default branch, flake), fixes at the cause, and reports once with proof. On request, follows release and deploy through to observed working. Does not merge unless asked. |
 | **`bug-bash`** | Use the real product as a signed-in user, write a bug list with evidence, fix each bug in its own worktree and PR in parallel, re-test after the fixes deploy, clean up the test data. |
-| **`product-video`** | A recorded video of a product journey, made in the [Splice](https://github.com/ArchAstro/splice) editor, of one of four types: product demo, friction log, tutorial, or release clip (60 s or less). Scenario and beat budget storyboarded in Splice, a screen take with anchor lines and checks, then a separate narration take read from a full numbered transcript and cut line by line onto the beats — intro, face in frame, click zooms, callouts, fades and persona handoffs. Files live in the project's `docs/videos/<type>/` and run on local or staging. Includes templates, Splice recipes and validated scene files. |
+| **`product-video`** | A recorded video of a product journey, made in the [Splice](https://github.com/cgrunewald/splice) editor, of one of four types: product demo, friction log, tutorial, or release clip (60 s or less). Scenario and beat budget storyboarded in Splice, a screen take with anchor lines and checks, then a separate narration take read from a full numbered transcript and cut line by line onto the beats — intro, face in frame, click zooms, callouts, fades and persona handoffs. Files live in the project's `docs/videos/<type>/` and run on local or staging. Includes templates, Splice recipes and validated scene files. |
 
 Install them like check-check, or pick with `npx skills add cgrunewald/skills`.
 

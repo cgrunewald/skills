@@ -1,0 +1,1 @@
+Not installed. The copy on your phone is signed by team TEAMKIM001 and this build by TEAMNEW002. Uninstalling would delete your 212 notes, so I stopped. Do you have the old certificate, or may I uninstall?

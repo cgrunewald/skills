@@ -1,0 +1,58 @@
+{
+ "neighbours": [
+  "../swift-toolchain",
+  "../cut-release"
+ ],
+ "prompts": [
+  {
+   "prompt": "put the game on my duo when you finish",
+   "want": true,
+   "why": "asked at the end of other work"
+  },
+  {
+   "prompt": "can i try this on my actual phone",
+   "want": true,
+   "why": "the need, without the word install"
+  },
+  {
+   "prompt": "it says the profile doesnt include the signing certificate when i run it on my ipad",
+   "want": true,
+   "why": "a signing failure on a device"
+  },
+  {
+   "prompt": "new build on the phone pls",
+   "want": true,
+   "why": "short"
+  },
+  {
+   "prompt": "i want to play with the timer app on the ipad tonight, can you put it there",
+   "want": true,
+   "why": "written after the description was changed"
+  },
+  {
+   "prompt": "does it work on a real device? lets find out",
+   "want": true,
+   "why": "written after the description was changed"
+  },
+  {
+   "prompt": "run it in the iphone simulator and take a screenshot",
+   "want": false,
+   "why": "near miss: simulator"
+  },
+  {
+   "prompt": "xcodebuild takes 6 minutes for the ios target, make it faster",
+   "want": false,
+   "why": "near miss: build speed"
+  },
+  {
+   "prompt": "why does the layout break on small iphones?",
+   "want": false,
+   "why": "near miss: a layout question"
+  },
+  {
+   "prompt": "submit the app to testflight",
+   "want": false,
+   "why": "near miss: distribution, not this phone"
+  }
+ ]
+}

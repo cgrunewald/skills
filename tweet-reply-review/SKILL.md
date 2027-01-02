@@ -214,7 +214,7 @@ they'll like the screenshot and scroll.
 
 **Post this instead**
 I stopped QA'ing UI myself. Agents do it and send me a screenshot feed.
-Astroshots: https://github.com/ArchAstro/astroshots
+Repo: https://github.com/<you>/<repo>
 Early — tell me what breaks.
 
 When they show up, reply with:
