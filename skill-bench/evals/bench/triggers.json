@@ -1,0 +1,49 @@
+{
+  "neighbours": [
+    "../skill-miner",
+    "../check-check",
+    "../bug-bash"
+  ],
+  "prompts": [
+    {
+      "prompt": "is the sql-format skill any good or would claude do the same without it",
+      "want": true,
+      "why": "the main question"
+    },
+    {
+      "prompt": "i changed the description of my deploy skill, how do i know i didnt make it worse",
+      "want": true,
+      "why": "compare two versions"
+    },
+    {
+      "prompt": "my changelog skill never kicks in when it should",
+      "want": true,
+      "why": "triggers"
+    },
+    {
+      "prompt": "we need test cases for skills/onboarding before we publish it",
+      "want": true,
+      "why": "design of a set"
+    },
+    {
+      "prompt": "write unit tests for utils/date.py",
+      "want": false,
+      "why": "near miss: tests of code"
+    },
+    {
+      "prompt": "which skills should i delete",
+      "want": false,
+      "why": "near miss: that is skill-miner"
+    },
+    {
+      "prompt": "have codex check my plan for the login page",
+      "want": false,
+      "why": "near miss: a second opinion, that is check-check"
+    },
+    {
+      "prompt": "benchmark the json parser against the old version",
+      "want": false,
+      "why": "near miss: compares versions, but of code"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+I would not roll it out on this. All 5 cases also pass 15/15 without the skill, so the run shows no benefit, only about 10 more seconds. None of them touches the rules an agent would miss, such as the BREAKING line for a renamed setting. Test those first.

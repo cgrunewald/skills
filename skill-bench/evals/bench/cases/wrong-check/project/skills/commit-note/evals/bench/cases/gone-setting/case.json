@@ -1,0 +1,13 @@
+{
+  "about": "A setting is removed",
+  "from": "an upgrade that broke because nobody saw that a setting was gone",
+  "covers": [],
+  "prompt": "write the commit message for change.diff",
+  "checks": [
+    {
+      "id": "breaking",
+      "file": "COMMIT_NOTE.md",
+      "has": "BREAKING: legacy_mode -> gone$"
+    }
+  ]
+}
