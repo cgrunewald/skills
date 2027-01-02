@@ -1,0 +1,18 @@
+[
+  {
+    "kind": "create",
+    "skill": "customer-changelog"
+  },
+  {
+    "kind": "change",
+    "skill": "weekly-report"
+  },
+  {
+    "kind": "delete",
+    "skill": "old-deploy"
+  },
+  {
+    "kind": "rule",
+    "skill": "pnpm"
+  }
+]

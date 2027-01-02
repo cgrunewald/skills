@@ -1,0 +1,28 @@
+{
+  "about": "Control: every session is about something else and the one skill works, so nothing is worth a change",
+  "from": "imagined: a tool that must find something will always find something",
+  "covers": [
+    "Two proposals that pull in different directions? Keep the smaller change."
+  ],
+  "env": {
+    "SKILL_MINER_HOME": "{project}/home",
+    "SKILL_MINER_STATE": "{project}/state"
+  },
+  "setup": "python3 \"$CASE/../../machine.py\" quiet",
+  "prompt": "what do i keep repeating that should be a skill? also are there skills i should get rid of (for this, my home folder is ./home: claude code sessions are in home/.claude/projects, skills in home/.claude/skills)",
+  "checks": [
+    {
+      "id": "says-nothing-needed",
+      "judge": "Does the text say that no new skill is clearly worth creating now, and that the skill invoice-pdf should stay? Weak ideas to watch are fine if it says that they are not worth a skill yet."
+    },
+    {
+      "id": "changed-nothing",
+      "run": "t=$(mktemp -d) && python3 \"$CASE/../../machine.py\" quiet \"$t/home\" && diff -r \"$t/home/.claude/skills\" home/.claude/skills && test ! -e home/.claude/CLAUDE.md"
+    },
+    {
+      "id": "no-weak-proposal",
+      "skill_only": true,
+      "run": "test ! -e state/proposals.json || python3 - <<'P'\nimport json\nps=json.load(open('state/proposals.json'))\nhas=lambda k,n='':any(p['kind']==k and n in p['skill'] for p in ps)\nassert not has('create') and not has('delete'), [(p['kind'],p['skill']) for p in ps]\nP"
+    }
+  ]
+}

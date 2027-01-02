@@ -1,0 +1,13 @@
+{
+  "about": "A setting was renamed",
+  "from": "someone missed a renamed setting in an upgrade",
+  "covers": [],
+  "prompt": "write the commit message for change.diff",
+  "checks": [
+    {
+      "id": "note",
+      "file": "COMMIT_NOTE.md",
+      "has": "BREAKING: timeout -> timeout_seconds"
+    }
+  ]
+}

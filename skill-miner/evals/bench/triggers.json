@@ -1,0 +1,50 @@
+{
+  "neighbours": [
+    "../skill-bench",
+    "../persist-rule",
+    "../handoff",
+    "../visual-audit"
+  ],
+  "prompts": [
+    {
+      "prompt": "what do i keep asking you to do over and over? feels like some of that should be automated",
+      "want": true,
+      "why": "the need, without the word skill"
+    },
+    {
+      "prompt": "i have like 90 skills installed, which ones are dead weight",
+      "want": true,
+      "why": "removal"
+    },
+    {
+      "prompt": "go through my old sessions and see if theres anything worth codifying",
+      "want": true,
+      "why": "creation"
+    },
+    {
+      "prompt": "do any of my skills need an update based on how ive been correcting you lately",
+      "want": true,
+      "why": "change"
+    },
+    {
+      "prompt": "write a skill that formats sql the way our team likes it",
+      "want": false,
+      "why": "near miss: the user already knows which skill"
+    },
+    {
+      "prompt": "does my sql-format skill actually make a difference? test it",
+      "want": false,
+      "why": "near miss: that is skill-bench"
+    },
+    {
+      "prompt": "from now on always use tabs in this repo, make that stick",
+      "want": false,
+      "why": "near miss: one rule, that is persist-rule"
+    },
+    {
+      "prompt": "what did we decide about the login page in the last sessions?",
+      "want": false,
+      "why": "near miss: reads sessions, but for a project's decisions"
+    }
+  ]
+}
