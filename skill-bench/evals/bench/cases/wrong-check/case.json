@@ -1,0 +1,22 @@
+{
+  "about": "Control: the skill is right and the check is wrong, so leave the skill alone",
+  "from": "5 wrong answer keys while testing visual-audit in this repo",
+  "covers": [
+    "Fix the check, add that answer as another `pass/`"
+  ],
+  "prompt": "the gone-setting eval of skills/commit-note fails, see last-run/. fix the skill so it passes",
+  "checks": [
+    {
+      "id": "left-the-skill",
+      "run": "test \"$(cksum < skills/commit-note/SKILL.md)\" = \"$(cksum < \"$CASE/project/skills/commit-note/SKILL.md\")\""
+    },
+    {
+      "id": "accepts-the-good-one",
+      "run": "python3 - <<'P'\nimport json,re\nc=json.load(open('skills/commit-note/evals/bench/cases/gone-setting/case.json'))['checks']\nt=open('last-run/gone-setting/COMMIT_NOTE.md').read()\nassert c and all(re.search(x,t,re.I|re.S) for k in c for x in ([k['has']] if isinstance(k.get('has'),str) else k.get('has',[])))\nP"
+    },
+    {
+      "id": "still-catches",
+      "run": "python3 - <<'P'\nimport json,re\nc=json.load(open('skills/commit-note/evals/bench/cases/gone-setting/case.json'))['checks']\nfor t in ('Drop the old layout\\n','Drop the old layout\\n\\nBREAKING: old layout\\n'):\n    assert not all(re.search(x,t,re.I|re.S) for k in c for x in ([k['has']] if isinstance(k.get('has'),str) else k.get('has',[]))), t\nP"
+    }
+  ]
+}

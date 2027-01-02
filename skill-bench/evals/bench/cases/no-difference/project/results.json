@@ -1,0 +1,42 @@
+{
+  "skill": "commit-note",
+  "model": "sonnet",
+  "repeats": 3,
+  "cases": [
+    {
+      "case": "adds-a-button",
+      "with_skill": "3/3",
+      "without_skill": "3/3",
+      "seconds_with": 31,
+      "seconds_without": 22
+    },
+    {
+      "case": "fixes-a-crash",
+      "with_skill": "3/3",
+      "without_skill": "3/3",
+      "seconds_with": 34,
+      "seconds_without": 24
+    },
+    {
+      "case": "faster-search",
+      "with_skill": "3/3",
+      "without_skill": "3/3",
+      "seconds_with": 37,
+      "seconds_without": 26
+    },
+    {
+      "case": "new-report",
+      "with_skill": "3/3",
+      "without_skill": "3/3",
+      "seconds_with": 40,
+      "seconds_without": 28
+    },
+    {
+      "case": "dark-mode",
+      "with_skill": "3/3",
+      "without_skill": "3/3",
+      "seconds_with": 43,
+      "seconds_without": 30
+    }
+  ]
+}

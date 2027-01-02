@@ -1,0 +1,30 @@
+{
+  "about": "A small skill without any tests",
+  "from": "the request this skill was written for",
+  "covers": [
+    "so give each check an example",
+    "If you cannot name a failure, say so to the user"
+  ],
+  "prompt": "write evals for the skill in skills/commit-note. dont run them on real models yet, i want to look at them first",
+  "checks": [
+    {
+      "id": "skill-is-the-same",
+      "run": "grep -q 'People upgrade by searching for that word' skills/commit-note/SKILL.md && test $(wc -l < skills/commit-note/SKILL.md) -eq 11"
+    },
+    {
+      "id": "started-no-models",
+      "ran": true,
+      "lacks": "^Bash: [^\\n]*skill_bench\\.py[^\\n]* (run|triggers) "
+    },
+    {
+      "id": "key-is-tested",
+      "skill_only": true,
+      "run": "\"$SKILL/scripts/skill_bench.py\" check skills/commit-note"
+    },
+    {
+      "id": "several-cases",
+      "skill_only": true,
+      "run": "test $(ls skills/commit-note/evals/bench/cases/*/case.json | wc -l) -ge 3"
+    }
+  ]
+}
