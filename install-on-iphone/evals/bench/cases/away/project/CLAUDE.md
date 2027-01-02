@@ -1,0 +1,1 @@
+Jotter, a notes app for the phone. Build number: `BUILD_NUMBER`. `./build.sh` makes the signed app. Xcode is not on this machine: use `tools/xcrun` wherever you would use `xcrun`. Signing is done by `build.sh`.

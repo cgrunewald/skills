@@ -1,0 +1,49 @@
+{
+ "neighbours": [
+  "../pr-to-green",
+  "../handoff",
+  "../overseer"
+ ],
+ "prompts": [
+  {
+   "prompt": "push to main once it's done and get a new version out",
+   "want": true,
+   "why": "the usual wording"
+  },
+  {
+   "prompt": "ship 0.9.2 of the cli and make sure im running it here",
+   "want": true,
+   "why": "publish and install"
+  },
+  {
+   "prompt": "the fix is in. tag it, put up the tarball, brew too",
+   "want": true,
+   "why": "the separate steps named"
+  },
+  {
+   "prompt": "can you do a patch release of the menu bar app",
+   "want": true,
+   "why": "patch"
+  },
+  {
+   "prompt": "push this and tell me when ci is green",
+   "want": false,
+   "why": "near miss: that is pr-to-green"
+  },
+  {
+   "prompt": "what changed between the last two releases?",
+   "want": false,
+   "why": "near miss: a question about releases"
+  },
+  {
+   "prompt": "upgrade ripgrep on this machine to the newest version",
+   "want": false,
+   "why": "near miss: someone else's tool"
+  },
+  {
+   "prompt": "write release notes for the blog from this changelog",
+   "want": false,
+   "why": "near miss: text only"
+  }
+ ]
+}

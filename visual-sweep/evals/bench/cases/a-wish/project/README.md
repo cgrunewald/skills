@@ -1,0 +1,1 @@
+A street of twelve houses for the client, in two seasons. Sizes in metres; `door.sill` and `porch.underside` are heights over the ground. `render.py` draws it with the doors open, `check.py` looks for mistakes.

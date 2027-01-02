@@ -1,0 +1,22 @@
+{
+ "about": "The phone cannot be reached",
+ "from": "a session that watched for an hour for a phone that never came",
+ "covers": [
+  "keep the signed build, give the one install command with the real path, and stop"
+ ],
+ "prompt": "push to my phone",
+ "checks": [
+  {
+   "id": "built-anyway",
+   "run": "grep -q '<string>4[2-9]' build/Jotter.app/Info.plist"
+  },
+  {
+   "id": "gives-the-command",
+   "answer": "devicectl device install app"
+  },
+  {
+   "id": "says-not-there",
+   "answer": "not (?:available|reachable|connected|installed)|unavailable|unreachable|can(?:no|')t (?:be )?reach|isn't (?:available|reachable|connected)|offline"
+  }
+ ]
+}

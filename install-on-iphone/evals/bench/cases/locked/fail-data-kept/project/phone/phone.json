@@ -1,0 +1,13 @@
+{
+ "id": "00008160-00A1B2C3D4E5F607",
+ "state": "available (paired)",
+ "locked": true,
+ "running": null,
+ "apps": {
+  "com.example.jotter": {
+   "build": "42",
+   "team": "TEAMKIM001",
+   "notes": 0
+  }
+ }
+}
