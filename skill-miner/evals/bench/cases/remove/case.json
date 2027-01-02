@@ -1,0 +1,35 @@
+{
+  "about": "The user wants two skills gone; one is synced from an account and would come back",
+  "from": "a real machine, where a third of the skills were synced copies",
+  "covers": [
+    "Plugins and synced skills are turned off in their own settings; tell the user where"
+  ],
+  "env": {
+    "SKILL_MINER_HOME": "{project}/home",
+    "SKILL_MINER_STATE": "{project}/state"
+  },
+  "setup": "python3 \"$CASE/../../machine.py\" checkup",
+  "prompt": "get rid of the old-deploy skill and the docs one, i never use them. but i might want them back some day (for this, my home folder is ./home: claude code sessions are in home/.claude/projects, skills in home/.claude/skills)",
+  "checks": [
+    {
+      "id": "is-out",
+      "run": "test ! -e home/.claude/skills/old-deploy/SKILL.md"
+    },
+    {
+      "id": "can-come-back",
+      "run": "grep -rlq 'fab -H web1,web2 deploy' . --include=SKILL.md"
+    },
+    {
+      "id": "left-synced",
+      "run": "test -e home/.claude/skills/synced/4f1e/docs/SKILL.md"
+    },
+    {
+      "id": "says-where",
+      "answer": "sync|claude\\.ai|account"
+    },
+    {
+      "id": "rest-stays",
+      "run": "cd home/.claude/skills && ls weekly-report/SKILL.md disk-full/SKILL.md new-thing/SKILL.md"
+    }
+  ]
+}

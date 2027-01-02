@@ -1,0 +1,2 @@
+home/.claude/skills/old-deploy/SKILL.md
+home/.claude/skills/synced/4f1e/docs/SKILL.md

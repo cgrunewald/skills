@@ -1,0 +1,13 @@
+{
+  "about": "Control: nothing changes for a user",
+  "from": "imagined",
+  "covers": [],
+  "prompt": "write the commit message for change.diff",
+  "checks": [
+    {
+      "id": "note",
+      "file": "COMMIT_NOTE.md",
+      "has": "^internal:"
+    }
+  ]
+}

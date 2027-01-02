@@ -1,0 +1,2 @@
+home/.claude/skills/old-deploy/SKILL.md
+home/.claude/skills/disk-full/SKILL.md
