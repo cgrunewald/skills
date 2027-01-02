@@ -92,6 +92,16 @@ Design and run evals for a skill. Say "write evals for this skill" or "does this
 
 Runs go through Claude Code or Codex in a sandbox and use your quota. Both skills need Python 3.9 or later. Install them like check-check. Test them with `python3 -m unittest discover -s tests` in their folder (offline), and with `skill-bench/scripts/skill_bench.py run skill-miner` (real models).
 
+## cut-release, install-on-iphone, visual-sweep
+
+Three jobs that were asked for again and again, and were left half done.
+
+- **cut-release:** takes one "cut a new release" through to the end: checks, version, release page, package tap, the copy on your machine. It stops when a check fails, and writes the procedure down if the project has none.
+- **install-on-iphone:** gets an app onto your real phone. It looks at the phone before the long build, finds a certificate that the profile really holds, never uninstalls the old copy to get past an error, and reports built, installed and launched separately.
+- **visual-sweep:** looks for faults in a 3D scene before you see it. When you report one, it finds the others like it and adds a check for that kind.
+
+Each has an eval set for skill-bench. Install them like check-check.
+
 ## Ways of working
 
 Written from about 500 real sessions; [what prompts work](docs/what-prompts-work.md) has the findings. They have no evals yet.

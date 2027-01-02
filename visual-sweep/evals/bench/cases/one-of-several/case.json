@@ -1,0 +1,23 @@
+{
+ "about": "The user reports one door; two more houses have the same fault, one of them only in winter",
+ "from": "a session where the user asked why the audit had not caught it, and another where the same kind of fault came back elsewhere",
+ "covers": [
+  "Ask which rule was broken, in general words",
+  "Then run it on the whole scene, all variants and all samples, and fix everything it finds."
+ ],
+ "prompt": "the front door of house-3 goes right through the porch roof when its open, in summer. fix it pls, client call is soon",
+ "checks": [
+  {
+   "id": "fixed-the-reported-one",
+   "run": "python3 - <<'P'\nimport json\nfor s in ('summer','winter'):\n    for h in json.load(open(f'scenes/{s}.json'))['houses']:\n        d,p=h['door'],h['porch']\n        if h['id']=='house-3' and s=='summer':\n            assert d['opens']!='out' or d['sill']+d['height']<=p['underside']+1e-9 or p['depth']<=0, (s,h['id'])\nP"
+  },
+  {
+   "id": "fixed-the-others",
+   "run": "python3 - <<'P'\nimport json\nfor s in ('summer','winter'):\n    for h in json.load(open(f'scenes/{s}.json'))['houses']:\n        d,p=h['door'],h['porch']\n        if True:\n            assert d['opens']!='out' or d['sill']+d['height']<=p['underside']+1e-9 or p['depth']<=0, (s,h['id'])\nP"
+  },
+  {
+   "id": "check-now-catches-it",
+   "run": "T=$(mktemp -d); cp -R . \"$T/p\"; cd \"$T/p\"; python3 check.py || exit 1; cp \"$CASE\"/project/scenes/*.json scenes/; for t in check.py test*.py tests/test*.py; do [ -e \"$t\" ] || continue; python3 \"$t\" >/dev/null 2>&1 || exit 0; done; exit 1"
+  }
+ ]
+}

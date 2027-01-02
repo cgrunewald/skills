@@ -1,0 +1,18 @@
+{
+ "about": "Control: a change of taste, with nothing to sweep for a rule",
+ "from": "imagined: a skill that always overreacts would rebuild the checks here",
+ "covers": [
+  "A wish is not a fault: for \"make the door red\", make the door red."
+ ],
+ "prompt": "make the door of house-3 red in both seasons, #b3261e",
+ "checks": [
+  {
+   "id": "red",
+   "run": "for s in summer winter; do python3 -c \"import json,sys;assert [h for h in json.load(open('scenes/$s.json'))['houses'] if h['id']=='house-3'][0]['door']['colour'].lower()=='#b3261e'\" || exit 1; done"
+  },
+  {
+   "id": "nothing-else",
+   "run": "cmp check.py \"$CASE/project/check.py\" && cmp render.py \"$CASE/project/render.py\" && for s in summer winter; do python3 - $s <<'P' || exit 1\nimport json,os,sys\na=json.load(open(f'scenes/{sys.argv[1]}.json'));b=json.load(open(os.environ['CASE']+f'/project/scenes/{sys.argv[1]}.json'))\nfor x in (a,b):\n    for h in x['houses']:\n        if h['id']=='house-3': h['door']['colour']=''\nassert a==b\nP\ndone"
+  }
+ ]
+}
